@@ -1,0 +1,108 @@
+export interface SlideDefinition {
+  id: string;
+  number: string;
+  label: string;
+  title: string;
+}
+
+export interface SocialLink {
+  id: "linkedin" | "github" | "leetcode";
+  label: string;
+  url: string | null;
+}
+
+export interface ProfileData {
+  name: string;
+  shortName: string;
+  initials: string;
+  roleTitle: string;
+  summary: string;
+  institutionShort: string;
+  email: string;
+  profileImage: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  /** Set to "/resume/Mohammed_Imraan_resume_3.pdf" once the PDF file is added to public/resume/ */
+  resumePdfUrl: string | null;
+  resumeFileName: string;
+  quickProof: {
+    label: string;
+    value: string;
+  }[];
+  socials: SocialLink[];
+}
+
+export interface FocusPillar {
+  title: string;
+  description: string;
+  highlights: string[];
+}
+
+export interface EducationData {
+  institution: string;
+  shortName: string;
+  degree: string;
+  period: string;
+  cgpa: string;
+  coursework: string[];
+}
+
+export interface ExperienceItem {
+  role: string;
+  company: string;
+  period: string;
+  projectTitle: string;
+  bullets: string[];
+  technologies: string[];
+  githubUrl?: string | null;
+  liveDemoUrl?: string | null;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  technologies: string[];
+  contributions: string[];
+  results: string[];
+  githubUrl: string | null;
+  liveDemoUrl: string | null;
+  badge?: string;
+}
+
+export interface SkillGroup {
+  category: string;
+  items: string[];
+}
+
+export interface LeadershipData {
+  role: string;
+  organization: string;
+  metrics: {
+    value: string;
+    label: string;
+  }[];
+  highlights: string[];
+  events: string[];
+}
+
+export interface CertificationGroup {
+  provider: string;
+  credentials: string[];
+  verificationUrl: string | null;
+}
+
+export interface AchievementsData {
+  leetcode: {
+    problemsSolved: string;
+    contestRating: string;
+    language: string;
+    summary: string;
+    topics: string[];
+  };
+  certifications: CertificationGroup[];
+}

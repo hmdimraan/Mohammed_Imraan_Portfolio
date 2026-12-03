@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mohammed Imraan H — Developer Portfolio
 
-## Getting Started
+Personal developer portfolio website for **Mohammed Imraan H**, built with Next.js (App Router), React, TypeScript, Tailwind CSS, and Lucide icons.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **9 Horizontal Left-to-Right Slides** with smooth CSS transitions, previous/next controls, progress bar, section indicator dots, keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`), URL hash synchronization, and touch swipe support.
+- **Accessible Scroll View Fallback** toggleable from the top navigation bar, plus `prefers-reduced-motion` support and `inert` handling for off-screen slides.
+- **Data-Driven Architecture** separating resume content (`src/data/*`) and TypeScript schemas (`src/types/portfolio.ts`) from UI components (`src/components/*`).
+- **Responsive Orange & Warm-White Theme** (`#F97316`, `#FFFFFF`, `#FFF7ED`, `#242424`) tested across desktop, laptop, tablet, and mobile viewports.
+
+## Project Structure
+
+```text
+src/
+├── app/                 # Root layout, metadata, fonts, global Tailwind CSS
+├── components/
+│   ├── layout/          # Navbar, SlideDeck, SlideControls, Footer
+│   ├── sections/        # 9 portfolio slide sections
+│   ├── ui/              # Card, Badge, SectionContainer, ResumeDownloadButton
+│   └── PortfolioApp.tsx # Client state wrapper connecting navigation and slides
+├── data/                # Typed resume-backed content modules
+├── hooks/               # useSlideNavigation, useReducedMotion
+└── types/               # Portfolio TypeScript interfaces
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+## Quality Checks
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Updating Links & Resume PDF
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Resume PDF:** Place `Mohammed_Imraan_resume_3.pdf` in `public/resume/` and update `resumePdfUrl` in `src/data/profile.ts` to `"/resume/Mohammed_Imraan_resume_3.pdf"`.
+- **Social & Project URLs:** Update verified `url` / `githubUrl` / `liveDemoUrl` / `verificationUrl` fields in `src/data/profile.ts`, `src/data/projects.ts`, and `src/data/achievements.ts`. Unset (`null`) links remain hidden automatically.
