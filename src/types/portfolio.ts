@@ -41,6 +41,13 @@ export interface FocusPillar {
   highlights: string[];
 }
 
+export interface SecondaryEducationItem {
+  level: string;
+  institution: string;
+  period: string;
+  result: string;
+}
+
 export interface EducationData {
   institution: string;
   shortName: string;
@@ -48,6 +55,7 @@ export interface EducationData {
   period: string;
   cgpa: string;
   coursework: string[];
+  schooling: SecondaryEducationItem[];
 }
 
 export interface ExperienceItem {

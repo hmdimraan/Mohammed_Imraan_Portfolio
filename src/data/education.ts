@@ -13,4 +13,18 @@ export const EDUCATION_DATA: EducationData = {
     "Operating Systems",
     "Computer Networks",
   ],
+  schooling: [
+    {
+      level: "Class XII",
+      institution: "Velammal Higher Secondary School, Chennai, Tamil Nadu",
+      period: "2022–2023",
+      result: "85%",
+    },
+    {
+      level: "Class X",
+      institution: "Velammal Higher Secondary School, Chennai, Tamil Nadu",
+      period: "2020–2021",
+      result: "All Pass (COVID-19 Assessment)",
+    },
+  ],
 };
