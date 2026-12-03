@@ -31,11 +31,14 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const productionHost =
-  process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+  "mohammed-imraan-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    productionHost ? `https://${productionHost}` : "http://localhost:3000",
+    process.env.NODE_ENV === "production"
+      ? `https://${productionHost}`
+      : "http://localhost:3000",
   ),
   title: "Mohammed Imraan H | Full-Stack & AI Developer",
   description:
@@ -56,22 +59,14 @@ export const metadata: Metadata = {
     title: "Mohammed Imraan H | Full-Stack & AI Developer",
     description:
       "Computer Science undergraduate at IIIT Tiruchirappalli building full-stack applications, REST APIs, and AI-powered systems.",
+    siteName: "Mohammed Imraan H | Portfolio",
     type: "website",
-    images: [
-      {
-        url: "/images/profile.jpg",
-        width: 784,
-        height: 1024,
-        alt: "Mohammed Imraan H — Full-Stack & AI Developer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Mohammed Imraan H | Full-Stack & AI Developer",
     description:
       "Computer Science undergraduate at IIIT Tiruchirappalli building full-stack applications, REST APIs, and AI-powered systems.",
-    images: ["/images/profile.jpg"],
   },
 };
 
