@@ -7,6 +7,7 @@ interface SectionContainerProps {
   subtitle?: string;
   slideNumber?: string;
   children: ReactNode;
+  className?: string;
 }
 
 export function SectionContainer({
@@ -16,18 +17,19 @@ export function SectionContainer({
   subtitle,
   slideNumber,
   children,
+  className = "",
 }: SectionContainerProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
+      className={`relative mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-22 lg:px-12 lg:py-26 ${className}`}
     >
-      {/* Giant faint editorial scene index in background */}
+      {/* Subtle architectural section index */}
       {slideNumber ? (
         <span
           aria-hidden="true"
-          className="font-display pointer-events-none absolute top-2 right-4 select-none text-[5.5rem] leading-none text-white/[0.03] sm:right-8 sm:text-[8rem] lg:text-[10rem]"
+          className="font-display pointer-events-none absolute top-10 right-5 select-none text-[5.5rem] leading-none text-white/[0.024] sm:right-8 sm:text-[8.5rem] lg:right-12 lg:text-[11rem]"
         >
           {slideNumber}
         </span>
@@ -35,34 +37,40 @@ export function SectionContainer({
 
       <header
         style={{ "--stagger": 0 } as CSSProperties}
-        className="scene-reveal relative mb-6 flex flex-col gap-2.5 sm:mb-8"
+        className="reveal-up relative mb-10 sm:mb-12"
       >
-        <div className="flex items-center gap-3 border-l-2 border-[#C8382B] pl-3">
+        <div className="mb-3 flex items-center gap-3">
           {slideNumber ? (
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#FF8C52]">
+            <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[#F97316]">
               {slideNumber}
             </span>
           ) : null}
-          <span className="font-ui text-xs font-normal tracking-[0.34em] text-[#D8B183] uppercase">
+          <span className="h-px w-6 bg-[#8B1E3F]" aria-hidden="true" />
+          <span className="font-ui text-xs font-normal tracking-[0.34em] text-[#A19FA8] uppercase">
             {eyebrow}
           </span>
         </div>
 
         <h2
           id={`${id}-heading`}
-          className="font-display text-3xl tracking-wide text-[#F4EDE4] uppercase sm:text-4xl lg:text-5xl"
+          className="font-display max-w-4xl text-4xl leading-[0.98] tracking-wide text-[#F5F0EB] uppercase sm:text-5xl lg:text-6xl"
         >
           {title}
         </h2>
 
         {subtitle ? (
-          <p className="max-w-3xl text-sm leading-relaxed text-[#A89A90] sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#A19FA8] sm:text-base">
             {subtitle}
           </p>
         ) : null}
+
+        <div
+          aria-hidden="true"
+          className="reveal-rule rule-ember-crimson mt-6 h-px w-full max-w-2xl opacity-75"
+        />
       </header>
 
-      <div style={{ "--stagger": 1 } as CSSProperties} className="scene-reveal relative">
+      <div style={{ "--stagger": 1 } as CSSProperties} className="reveal-up relative">
         {children}
       </div>
     </section>

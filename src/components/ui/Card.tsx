@@ -16,12 +16,18 @@ export function Card({
   return (
     <div
       style={style}
-      className={`relative rounded-2xl border bg-gradient-to-br from-[#1B1412]/95 via-[#110D0C]/97 to-[#0A0808]/98 p-6 backdrop-blur-sm transition-all duration-300 ${
+      className={`relative rounded-xl border bg-[#0D0C11]/85 backdrop-blur-md transition-[border-color,background-color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         highlighted
-          ? "border-[#FF5C2C]/45 shadow-[inset_0_1px_0_rgba(255,190,140,0.12),0_22px_55px_-20px_rgba(249,115,22,0.28)]"
-          : "border-[#FF9650]/16 shadow-[inset_0_1px_0_rgba(255,190,140,0.06),0_18px_46px_-22px_rgba(0,0,0,0.9)]"
-      } ${className}`}
+          ? "border-[#F97316]/35 bg-gradient-to-b from-[#131016]/95 to-[#09080B]/95 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)]"
+          : "border-[#25232B] hover:border-[#3D3847]"
+      } p-6 sm:p-7 ${className}`}
     >
+      {highlighted ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#8B1E3F]/80 via-[#F97316]/75 to-transparent"
+        />
+      ) : null}
       {children}
     </div>
   );

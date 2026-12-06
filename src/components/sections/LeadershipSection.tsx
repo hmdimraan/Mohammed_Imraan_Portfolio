@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { CheckCircle2, Users } from "lucide-react";
 import { LEADERSHIP_DATA } from "@/data/leadership";
 import { SectionContainer } from "@/components/ui/SectionContainer";
 import { Card } from "@/components/ui/Card";
@@ -12,66 +11,73 @@ export function LeadershipSection() {
       slideNumber="07"
       eyebrow="Leadership"
       title="Campus Governance & Student Initiatives"
-      subtitle="Elected student leadership coordinating large-scale events and student representation at IIIT Tiruchirappalli."
+      subtitle="Elected student representation and campus-wide event execution at IIIT Tiruchirappalli."
     >
-      <Card highlighted>
-        <div className="relative flex items-start gap-3.5 pb-5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#F97316] to-[#B3271D] text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.7)]">
-            <Users className="h-6 w-6" aria-hidden="true" />
-          </span>
+      <Card highlighted className="p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#25232B] pb-6 md:flex-row md:items-end">
           <div>
-            <h3 className="font-display text-2xl tracking-wide text-[#F4EDE4] uppercase sm:text-3xl">
+            <p className="font-ui text-xs tracking-[0.28em] text-[#F97316] uppercase">
+              Elected Position
+            </p>
+            <h3 className="font-display mt-1.5 text-3xl tracking-wide text-[#F5F0EB] uppercase sm:text-4xl">
               {LEADERSHIP_DATA.role}
             </h3>
-            <p className="mt-0.5 text-sm font-semibold text-[#FFB488]">
+            <p className="mt-1 text-sm font-medium text-[#A19FA8]">
               {LEADERSHIP_DATA.organization}
             </p>
           </div>
-          <div
-            aria-hidden="true"
-            className="rule-draw absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#C8382B] via-[#F97316]/60 to-transparent"
-          />
+
+          <span className="inline-flex shrink-0 items-center self-start rounded-md border border-[#25232B] bg-[#08080B] px-3.5 py-2 font-mono text-xs text-[#A19FA8] md:self-auto">
+            {LEADERSHIP_DATA.period}
+          </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Impact Metric Triad */}
+        <dl className="grid grid-cols-1 gap-6 border-b border-[#25232B] py-7 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#25232B]">
           {LEADERSHIP_DATA.metrics.map((metric, idx) => (
             <div
               key={metric.label}
               style={{ "--stagger": idx + 1 } as CSSProperties}
-              className="mask-reveal rounded-xl border border-[#FF9650]/20 bg-[#0A0808]/90 p-4"
+              className={`reveal-up ${idx === 0 ? "sm:pr-8" : "sm:px-8"}`}
             >
-              <p className="font-display text-3xl tracking-wider text-[#FF8C52]">{metric.value}</p>
-              <p className="font-ui mt-1 text-xs tracking-[0.2em] text-[#A89A90] uppercase">
+              <dd className="font-display text-4xl tracking-wide text-[#F97316] sm:text-5xl">
+                {metric.value}
+              </dd>
+              <dt className="font-ui mt-1.5 text-xs tracking-[0.22em] text-[#A19FA8] uppercase">
                 {metric.label}
-              </p>
+              </dt>
             </div>
           ))}
-        </div>
+        </dl>
 
-        <ul className="mt-6 space-y-3">
-          {LEADERSHIP_DATA.highlights.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2.5 text-sm leading-relaxed text-[#E6DDD4]"
-            >
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]"
-                aria-hidden="true"
-              />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <ul className="space-y-3.5 lg:col-span-8">
+            {LEADERSHIP_DATA.highlights.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-3 text-sm leading-relaxed text-[#E2DCE4]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F97316]"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-          <span className="font-ui mr-1 text-xs font-normal tracking-[0.24em] text-[#8D8078] uppercase">
-            Key Events:
-          </span>
-          {LEADERSHIP_DATA.events.map((event) => (
-            <Badge key={event} variant="accent">
-              {event}
-            </Badge>
-          ))}
+          <div className="border-t border-[#25232B] pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <p className="font-ui mb-3 text-xs tracking-[0.24em] text-[#76747E] uppercase">
+              Key Events &amp; Initiatives
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {LEADERSHIP_DATA.events.map((event) => (
+                <Badge key={event} variant="accent">
+                  {event}
+                </Badge>
+              ))}
+            </div>
+          </div>
         </div>
       </Card>
     </SectionContainer>

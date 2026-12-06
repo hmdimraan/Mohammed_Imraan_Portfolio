@@ -6,6 +6,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     title: "FoodFlow",
     subtitle: "AI Food Ordering App · Internship Project",
     badge: "MERN + LLM",
+    categories: ["Full Stack", "Frontend", "Backend", "AI"],
     description:
       "Full-stack food ordering platform featuring centralized Redux state management, 5-domain REST APIs, Stripe checkout, and schema-validated LLM workflows.",
     technologies: [
@@ -32,12 +33,27 @@ export const PROJECTS_DATA: ProjectItem[] = [
     ],
     githubUrl: "https://github.com/hmdimraan/FoodDeliveryApp",
     liveDemoUrl: "https://food-delivery-emqd5n3d5-hmdimraan.vercel.app/",
+    caseStudy: {
+      architectureSummary:
+        "End-to-end MERN application pairing a React.js + Redux Toolkit client store with modular Express.js / MongoDB RESTful endpoints across 5 core commerce domains (users, restaurants, menus, cart, orders) and two schema-validated LLM workflows.",
+      implementationHighlights: [
+        "Centralized frontend state management with Redux Toolkit for synchronized cart, menu, and order flows.",
+        "JWT-protected routes with role-based access control (RBAC) across customer and administrative actions.",
+        "Asynchronous third-party integrations for Stripe payments, coupon validation, Cloudinary image storage, Nodemailer emails, and Vercel deployment.",
+        "Two LLM pipelines using prompt engineering, tool use, context memory, and structured JSON output for 5-attribute food metadata (including tags and allergens) and review sentiment/summary/topic extraction.",
+      ],
+      engineeringDecisions: [
+        "Enforced strict schema validation across LLM JSON outputs so generated tags and allergens integrate reliably into menu storage.",
+        "Evaluated LLM output consistency and relevance across a 560-review dataset spanning 8 restaurants.",
+      ],
+    },
   },
   {
     id: "shopsphere",
     title: "ShopSphere",
     subtitle: "AI-Powered Full-Stack E-Commerce Platform",
     badge: "Multi-Service + AI",
+    categories: ["Full Stack", "Frontend", "Backend", "AI"],
     description:
       "Multi-service e-commerce architecture combining Angular, ASP.NET Core, SQL Server, and Python/Flask AI services for semantic discovery and hybrid recommendations.",
     technologies: [
@@ -62,12 +78,27 @@ export const PROJECTS_DATA: ProjectItem[] = [
     ],
     githubUrl: "https://github.com/hmdimraan/ShopSphere",
     liveDemoUrl: "https://ecommerce-web-hmdimraan.vercel.app/",
+    caseStudy: {
+      architectureSummary:
+        "Polyglot multi-service e-commerce platform separating the Angular TypeScript storefront from ASP.NET Core (C# / Entity Framework Core / SQL Server) transactional APIs and Python/Flask AI recommendation and semantic search microservices.",
+      implementationHighlights: [
+        "Transactional ASP.NET Core REST APIs backed by Microsoft SQL Server for catalog search, cart, checkout, inventory, order lifecycle, cancellation, refunds, and PDF invoice generation.",
+        "Python/Flask AI service performing TF-IDF indexing, vector embeddings, and cosine similarity over a dynamic product index.",
+        "Hybrid ranking blending 4 retrieval signals: content similarity, user behaviour, bought-together co-occurrence, and trending signals.",
+        "JWT authentication, RBAC authorization, CORS policy configuration, and environment-based deployment setup.",
+      ],
+      engineeringDecisions: [
+        "Decoupled Python AI inference from transactional ASP.NET Core endpoints so recommendation updates scale independently of SQL Server commerce workflows.",
+        "Validated hybrid recommendation quality at 85%+ relevance across 30 test cases while achieving a 90+ Lighthouse Performance score.",
+      ],
+    },
   },
   {
     id: "feedback-intelligence",
     title: "Feedback Intelligence",
     subtitle: "Serverless AI Backend",
     badge: "AWS Serverless",
+    categories: ["Backend", "AI"],
     description:
       "Event-driven AWS serverless pipeline that validates customer feedback asynchronously and extracts structured sentiment insights via an LLM API.",
     technologies: [
@@ -92,5 +123,18 @@ export const PROJECTS_DATA: ProjectItem[] = [
     ],
     githubUrl: "https://github.com/hmdimraan/Feedback-Intelligence-Serverless",
     liveDemoUrl: null,
+    caseStudy: {
+      architectureSummary:
+        "Event-driven AWS serverless processing architecture defined in AWS SAM, decoupling synchronous HTTP ingestion (API Gateway + Lambda) from downstream LLM sentiment analysis via Amazon SQS and DynamoDB persistence.",
+      implementationHighlights: [
+        "API Gateway routes incoming feedback payloads to a Node.js ingestion Lambda that validates requests and enqueues messages onto SQS.",
+        "SQS-triggered worker Lambda calls an external LLM API to extract structured sentiment insights and writes results into DynamoDB.",
+        "Configured Dead-Letter Queues (DLQ), SQS partial batch-failure reporting, and Amazon CloudWatch logging/monitoring in AWS SAM.",
+      ],
+      engineeringDecisions: [
+        "Decoupled LLM inference behind SQS so upstream API latency remains fast and transient LLM failures retry safely without dropping batches.",
+        "Verified ingestion, queue handling, and worker persistence behavior with 9 passing automated tests.",
+      ],
+    },
   },
 ];

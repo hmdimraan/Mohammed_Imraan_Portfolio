@@ -12,6 +12,7 @@ export const EDUCATION_DATA: EducationData = {
     "Database Management Systems (DBMS)",
     "Operating Systems",
     "Computer Networks",
+    "Software Engineering",
   ],
   schooling: [
     {

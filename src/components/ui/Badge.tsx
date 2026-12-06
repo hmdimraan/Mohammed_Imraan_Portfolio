@@ -9,14 +9,14 @@ interface BadgeProps {
 export function Badge({ children, variant = "neutral", className = "" }: BadgeProps) {
   const styles =
     variant === "accent"
-      ? "border-[#F97316]/45 bg-[#F97316]/12 text-[#FFB488]"
+      ? "border-[#F97316]/40 bg-[#F97316]/10 text-[#FDBA74]"
       : variant === "outline"
-        ? "border-white/12 bg-black/45 text-[#C2B6AE]"
-        : "border-[#FF9650]/20 bg-[#1B1412] text-[#EDE3DA]";
+        ? "border-[#25232B] bg-[#060506]/80 text-[#A19FA8]"
+        : "border-[#25232B] bg-[#141219] text-[#F5F0EB]";
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium tracking-tight transition-colors ${styles} ${className}`}
+      className={`inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium tracking-tight transition-colors ${styles} ${className}`}
     >
       {children}
     </span>

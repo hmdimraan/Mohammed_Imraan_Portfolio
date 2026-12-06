@@ -1,151 +1,193 @@
 "use client";
 
-import { useState } from "react";
-import { AlignJustify, Columns3, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, Mail, Menu, X } from "lucide-react";
 import type { SlideDefinition } from "@/types/portfolio";
-import type { ViewMode } from "@/hooks/useSlideNavigation";
 import { PROFILE_DATA } from "@/data/profile";
 
 interface NavbarProps {
-  slides: SlideDefinition[];
-  activeIndex: number;
-  viewMode: ViewMode;
-  onSelectSlide: (index: number) => void;
-  onToggleViewMode: () => void;
+  sections: SlideDefinition[];
+  activeId: string;
+  onNavigate: (id: string) => void;
 }
 
-export function Navbar({
-  slides,
-  activeIndex,
-  viewMode,
-  onSelectSlide,
-  onToggleViewMode,
-}: NavbarProps) {
+export function Navbar({ sections, activeId, onNavigate }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSelect = (index: number) => {
-    onSelectSlide(index);
+  const activeIndex = Math.max(
+    0,
+    sections.findIndex((section) => section.id === activeId),
+  );
+  const progressPercent = ((activeIndex + 1) / Math.max(sections.length, 1)) * 100;
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    event.preventDefault();
+    const wasDrawerOpen = mobileMenuOpen;
     setMobileMenuOpen(false);
+    if (wasDrawerOpen && typeof window !== "undefined") {
+      window.requestAnimationFrame(() => onNavigate(id));
+    } else {
+      onNavigate(id);
+    }
   };
 
   return (
-    <header className="sticky top-0 z-30 shrink-0 border-b border-[#FF9650]/14 bg-[#070506]/88 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <button
-          type="button"
-          onClick={() => handleSelect(0)}
-          className="flex cursor-pointer items-center gap-3 rounded-xl py-1 pr-2 text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-        >
-          <span className="font-display grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#F97316]/50 bg-gradient-to-br from-[#F97316] to-[#B3271D] text-base tracking-wider text-white shadow-[0_0_20px_-4px_rgba(249,115,22,0.65)]">
-            {PROFILE_DATA.initials}
-          </span>
-          <span className="hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true" />
-          <span className="hidden flex-col sm:flex">
-            <span className="font-ui text-xs font-medium tracking-[0.22em] text-[#F4EDE4] uppercase">
-              {PROFILE_DATA.name}
-            </span>
-            <span className="font-ui text-[10px] font-light tracking-[0.28em] text-[#8D8078] uppercase">
-              Full-Stack &amp; AI Developer
-            </span>
-          </span>
-        </button>
-
-        {/* Desktop slide links */}
-        <nav aria-label="Portfolio sections" className="hidden items-center gap-1 xl:flex">
-          {slides.map((slide, index) => {
-            const isActive = index === activeIndex && viewMode === "slide";
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => handleSelect(index)}
-                aria-current={isActive ? "step" : undefined}
-                className={`font-ui cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-normal tracking-[0.18em] uppercase transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
-                  isActive
-                    ? "bg-[#F97316]/15 text-[#FFB488] ring-1 ring-[#F97316]/45 shadow-[0_0_16px_-6px_rgba(249,115,22,0.55)]"
-                    : "text-[#A89A90] hover:bg-white/[0.05] hover:text-[#F4EDE4]"
-                }`}
-              >
-                {slide.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onToggleViewMode();
-            }}
-            title={
-              viewMode === "slide"
-                ? "Switch to vertical scrolling view"
-                : "Switch to horizontal slide view"
-            }
-            className="font-ui inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#FF9650]/25 bg-[#15100E] px-3 py-1.5 text-xs font-normal tracking-[0.16em] text-[#F4EDE4] uppercase transition-colors hover:border-[#F97316] hover:bg-[#F97316]/12 hover:text-[#FFB488] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-          >
-            {viewMode === "slide" ? (
-              <>
-                <AlignJustify className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
-                <span>Scroll View</span>
-              </>
-            ) : (
-              <>
-                <Columns3 className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
-                <span>Slide View</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="section-navigation-drawer"
-            aria-label={mobileMenuOpen ? "Close section menu" : "Open section menu"}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#FF9650]/25 bg-[#15100E] text-[#F4EDE4] transition-colors hover:border-[#F97316] hover:text-[#FFB488] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] xl:hidden"
-          >
-            {mobileMenuOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+    <>
+      <header className="sticky top-0 z-40 border-b border-[#25232B] bg-[#08080B]/88 backdrop-blur-xl">
+        {/* Top scroll-chapter hairline indicator */}
+        <div className="h-[2px] w-full bg-[#25232B]/45" aria-hidden="true">
+          <div
+            className="h-full bg-gradient-to-r from-[#8B1E3F] via-[#F97316] to-[#FDBA74] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ width: `${progressPercent}%` }}
+          />
         </div>
-      </div>
 
-      {/* Tablet & Mobile slide navigation drawer */}
-      {mobileMenuOpen ? (
-        <nav
-          id="section-navigation-drawer"
-          aria-label="Mobile portfolio sections"
-          className="border-t border-[#FF9650]/18 bg-[#0B0808]/98 px-4 py-3 shadow-2xl xl:hidden"
-        >
-          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {slides.map((slide, index) => {
-              const isActive = index === activeIndex && viewMode === "slide";
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
+          {/* Identity Mark */}
+          <a
+            href="#hero"
+            onClick={(e) => handleLinkClick(e, "hero")}
+            className="group flex shrink-0 items-center gap-3 rounded-lg py-1 pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+          >
+            <span className="font-display relative grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#F97316]/45 bg-[#0E0D12] text-base tracking-wider text-[#F5F0EB] transition-colors group-hover:border-[#F97316]">
+              {PROFILE_DATA.initials}
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#F97316]"
+              />
+            </span>
+            <span className="hidden shrink-0 flex-col whitespace-nowrap sm:flex">
+              <span className="font-ui text-xs font-medium tracking-[0.2em] text-[#F5F0EB] uppercase">
+                {PROFILE_DATA.name}
+              </span>
+              <span className="font-mono text-[10px] tracking-[0.14em] text-[#76747E] uppercase">
+                {PROFILE_DATA.institutionShort}
+              </span>
+            </span>
+          </a>
+
+          {/* Primary Desktop Section Links */}
+          <nav aria-label="Portfolio sections" className="hidden items-center gap-0.5 xl:flex">
+            {sections.map((section) => {
+              const isActive = section.id === activeId;
               return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => handleSelect(index)}
-                  aria-current={isActive ? "step" : undefined}
-                  className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  onClick={(e) => handleLinkClick(e, section.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`font-ui relative whitespace-nowrap rounded-md px-2 py-1.5 text-[11px] tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
                     isActive
-                      ? "bg-[#F97316]/15 text-[#FFB488] ring-1 ring-[#F97316]/45"
-                      : "bg-white/[0.03] text-[#D9CFC6] hover:bg-white/[0.07]"
+                      ? "text-[#F5F0EB]"
+                      : "text-[#8A8894] hover:text-[#F5F0EB]"
                   }`}
                 >
-                  <span className="font-mono text-[11px] text-[#F97316]">{slide.number}</span>
-                  <span className="truncate">{slide.title}</span>
-                </button>
+                  <span>{section.label}</span>
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-2 bottom-0.5 left-2 h-px bg-[#F97316]"
+                    />
+                  ) : null}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Right Actions: Visible Resume + Contact + Mobile Toggle */}
+          <div className="flex shrink-0 items-center gap-2">
+            {PROFILE_DATA.resumePdfUrl ? (
+              <a
+                href={PROFILE_DATA.resumePdfUrl}
+                download={PROFILE_DATA.resumeFileName}
+                className="font-ui hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#25232B] bg-[#110F16] px-3 py-1.5 text-xs tracking-[0.16em] text-[#F5F0EB] uppercase transition-colors hover:border-[#F97316]/70 hover:text-[#FDBA74] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] sm:inline-flex"
+              >
+                <Download className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+            ) : null}
+
+            <a
+              href="#contact"
+              onClick={(e) => handleLinkClick(e, "contact")}
+              className="font-ui hidden items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#F97316] px-3 py-1.5 text-xs font-medium tracking-[0.16em] text-[#060506] uppercase transition-colors hover:bg-[#FB923C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] md:inline-flex"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Contact</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-section-nav"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#25232B] bg-[#110F16] text-[#F5F0EB] transition-colors hover:border-[#F97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] xl:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Fixed out-of-flow Mobile & Tablet Drawer (prevents scroll offset layout shifts) */}
+      {mobileMenuOpen ? (
+        <nav
+          id="mobile-section-nav"
+          aria-label="Mobile portfolio sections"
+          className="fixed inset-x-0 top-[66px] z-40 max-h-[calc(100dvh-66px)] overflow-y-auto border-b border-[#25232B] bg-[#060506]/97 px-4 py-4 shadow-2xl backdrop-blur-xl xl:hidden"
+        >
+          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-1.5 sm:grid-cols-3">
+            {sections.map((section) => {
+              const isActive = section.id === activeId;
+              return (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  onClick={(e) => handleLinkClick(e, section.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
+                    isActive
+                      ? "border-[#F97316]/50 bg-[#F97316]/10 text-[#F5F0EB]"
+                      : "border-[#25232B]/70 bg-[#0D0C11] text-[#A19FA8] hover:border-[#3D3847] hover:text-[#F5F0EB]"
+                  }`}
+                >
+                  <span className="font-mono text-[11px] text-[#F97316]">{section.number}</span>
+                  <span className="truncate">{section.title}</span>
+                </a>
               );
             })}
           </div>
+
+          {PROFILE_DATA.resumePdfUrl ? (
+            <div className="mx-auto mt-3 flex max-w-3xl flex-wrap gap-2 border-t border-[#25232B] pt-3 sm:hidden">
+              <a
+                href={PROFILE_DATA.resumePdfUrl}
+                download={PROFILE_DATA.resumeFileName}
+                className="font-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#25232B] bg-[#110F16] px-3 py-2.5 text-xs tracking-[0.16em] text-[#F5F0EB] uppercase"
+              >
+                <Download className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+            </div>
+          ) : null}
         </nav>
       ) : null}
-    </header>
+    </>
   );
 }

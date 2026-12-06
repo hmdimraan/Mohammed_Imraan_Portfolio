@@ -1,69 +1,108 @@
 "use client";
 
 import { PORTFOLIO_SLIDES } from "@/data/slides";
-import { useSlideNavigation } from "@/hooks/useSlideNavigation";
-import { SlideDeck } from "@/components/layout/SlideDeck";
+import { useActiveSection } from "@/hooks/useActiveSection";
+import { Navbar } from "@/components/layout/Navbar";
+import { SectionTelemetry } from "@/components/layout/SectionTelemetry";
+import { ScrollScene } from "@/components/layout/ScrollScene";
+import { MotionSpotlight } from "@/components/layout/MotionSpotlight";
+import { TechnicalUniverse } from "@/components/layout/TechnicalUniverse";
+import { ByteCompanion } from "@/components/layout/ByteCompanion";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { EducationSection } from "@/components/sections/EducationSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
+import { GitHubSection } from "@/components/sections/GitHubSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { LeadershipSection } from "@/components/sections/LeadershipSection";
 import { AchievementsSection } from "@/components/sections/AchievementsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 export function PortfolioApp() {
-  const {
-    activeIndex,
-    exitingIndex,
-    transitionId,
-    viewMode,
-    setViewMode,
-    goToSlide,
-    goToSlideById,
-    goNext,
-    goPrev,
-    completeTransition,
-    hasPrev,
-    hasNext,
-  } = useSlideNavigation({ slides: PORTFOLIO_SLIDES });
-
-  const handleToggleViewMode = () => {
-    setViewMode((prev) => (prev === "slide" ? "scroll" : "slide"));
-  };
-
-  const slides = [
-    <HeroSection
-      key="hero"
-      onViewProjects={() => goToSlideById("projects")}
-      onContact={() => goToSlideById("contact")}
-    />,
-    <AboutSection key="about" />,
-    <EducationSection key="education" />,
-    <ExperienceSection key="experience" />,
-    <ProjectsSection key="projects" />,
-    <SkillsSection key="skills" />,
-    <LeadershipSection key="leadership" />,
-    <AchievementsSection key="achievements" />,
-    <ContactSection key="contact" onBackToIntro={() => goToSlide(0)} />,
-  ];
+  const { activeId, navigateTo } = useActiveSection(PORTFOLIO_SLIDES);
 
   return (
-    <SlideDeck
-      slides={PORTFOLIO_SLIDES}
-      activeIndex={activeIndex}
-      exitingIndex={exitingIndex}
-      transitionId={transitionId}
-      viewMode={viewMode}
-      hasPrev={hasPrev}
-      hasNext={hasNext}
-      onSelectSlide={goToSlide}
-      onPrev={goPrev}
-      onNext={goNext}
-      onToggleViewMode={handleToggleViewMode}
-      onTransitionComplete={completeTransition}
-      renderSlides={slides}
-    />
+    <div className="studio-canvas relative min-h-dvh">
+      {/* Keyboard skip link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#F97316] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#060506]"
+      >
+        Skip to content
+      </a>
+
+      {/* Continuous Scroll-Reactive Technical Universe + Atmospheric Depth */}
+      <div
+        aria-hidden="true"
+        className="architectural-grid pointer-events-none fixed inset-0 z-0 opacity-45"
+      />
+      <TechnicalUniverse activeId={activeId} />
+      <div
+        aria-hidden="true"
+        className="studio-grain pointer-events-none fixed inset-0 z-[2] opacity-[0.035] mix-blend-overlay"
+      />
+      <div
+        aria-hidden="true"
+        className="studio-vignette pointer-events-none fixed inset-0 z-[2]"
+      />
+      <MotionSpotlight />
+
+      <Navbar
+        sections={PORTFOLIO_SLIDES}
+        activeId={activeId}
+        onNavigate={navigateTo}
+      />
+
+      <SectionTelemetry
+        sections={PORTFOLIO_SLIDES}
+        activeId={activeId}
+        onNavigate={navigateTo}
+      />
+
+      <ByteCompanion activeId={activeId} onNavigate={navigateTo} />
+
+      <main id="main-content" className="relative z-10">
+        <ScrollScene immediate>
+          <HeroSection onNavigate={navigateTo} />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <AboutSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <EducationSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <ExperienceSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <ProjectsSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <GitHubSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <SkillsSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <LeadershipSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <AchievementsSection />
+        </ScrollScene>
+
+        <ScrollScene className="border-t border-[#25232B]/70">
+          <ContactSection onBackToTop={() => navigateTo("hero")} />
+        </ScrollScene>
+      </main>
+    </div>
   );
 }

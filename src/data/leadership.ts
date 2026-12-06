@@ -3,6 +3,7 @@ import type { LeadershipData } from "@/types/portfolio";
 export const LEADERSHIP_DATA: LeadershipData = {
   role: "General Secretary – Student Council",
   organization: "Indian Institute of Information Technology, Tiruchirappalli",
+  period: "April 2026 – Present",
   metrics: [
     { value: "72%+", label: "Election Vote Share" },
     { value: "750+", label: "Students Represented" },

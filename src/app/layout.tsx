@@ -76,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${jakartaSans.variable} ${anton.variable} ${oswald.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#060506] text-[#F4EDE4] selection:bg-[#F97316]/30 selection:text-[#FFF3E8]">
+      <body className="min-h-full bg-[#08080B] text-[#F5F0EB] selection:bg-[#F97316]/30 selection:text-[#FFF3E8]">
         {children}
       </body>
     </html>

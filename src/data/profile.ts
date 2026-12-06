@@ -10,6 +10,7 @@ export const PROFILE_DATA: ProfileData = {
     "Computer Science undergraduate at IIIT Tiruchirappalli building full-stack applications, REST APIs, LLM workflows, hybrid recommendation engines, secure authentication and authorization, cloud serverless pipelines, and third-party integrations. Strong foundation in data structures, algorithms, DBMS, and software engineering.",
   institutionShort: "IIIT Tiruchirappalli",
   email: "h.md.imraan309@gmail.com",
+  phone: "8667293519",
   profileImage: {
     src: "/images/profile-cinematic.png",
     alt: "Portrait photograph of Mohammed Imraan H",
@@ -21,7 +22,7 @@ export const PROFILE_DATA: ProfileData = {
   quickProof: [
     { label: "LeetCode Problems Solved", value: "300+" },
     { label: "Contest Rating", value: "1656" },
-    { label: "B.Tech CSE", value: "IIITT · 7.6 CGPA" },
+    { label: "B.Tech CSE · CGPA", value: "IIITT · 7.6 / 10" },
   ],
   socials: [
     {

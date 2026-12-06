@@ -19,6 +19,7 @@ export interface ProfileData {
   summary: string;
   institutionShort: string;
   email: string;
+  phone: string;
   profileImage: {
     src: string;
     alt: string;
@@ -69,17 +70,27 @@ export interface ExperienceItem {
   liveDemoUrl?: string | null;
 }
 
+export type ProjectCategory = "Full Stack" | "Frontend" | "Backend" | "AI";
+
+export interface ProjectCaseStudy {
+  architectureSummary: string;
+  implementationHighlights: string[];
+  engineeringDecisions: string[];
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
   subtitle: string;
   description: string;
+  categories: ProjectCategory[];
   technologies: string[];
   contributions: string[];
   results: string[];
   githubUrl: string | null;
   liveDemoUrl: string | null;
   badge?: string;
+  caseStudy: ProjectCaseStudy;
 }
 
 export interface SkillGroup {
@@ -90,6 +101,7 @@ export interface SkillGroup {
 export interface LeadershipData {
   role: string;
   organization: string;
+  period: string;
   metrics: {
     value: string;
     label: string;

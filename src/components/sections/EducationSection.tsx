@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { BookOpen, Calendar, GraduationCap } from "lucide-react";
 import { EDUCATION_DATA } from "@/data/education";
 import { SectionContainer } from "@/components/ui/SectionContainer";
 import { Card } from "@/components/ui/Card";
@@ -10,127 +9,132 @@ export function EducationSection() {
       id="education"
       slideNumber="03"
       eyebrow="Education"
-      title="Academic Foundation"
-      subtitle="Undergraduate training in computer science theory, systems design, and software engineering."
+      title="Academic Timeline"
+      subtitle="Undergraduate training in computer science theory, systems design, and foundational schooling."
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <Card highlighted className="flex flex-col justify-between">
-            <div>
-              <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
-                <div className="flex items-start gap-3.5">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#F97316] to-[#B3271D] text-white shadow-[0_10px_28px_-10px_rgba(249,115,22,0.7)]">
-                    <GraduationCap className="h-6 w-6" aria-hidden="true" />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Left: Chronological Education Progression */}
+        <div className="relative pl-6 lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 left-0 w-px bg-gradient-to-b from-[#F97316] via-[#8B1E3F] to-[#25232B]"
+          />
+
+          <div className="space-y-6">
+            {/* Primary Degree: B.Tech CSE */}
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute top-7 -left-[29px] h-2.5 w-2.5 rounded-full border-2 border-[#F97316] bg-[#08080B]"
+              />
+              <Card highlighted>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-ui text-xs tracking-[0.26em] text-[#F97316] uppercase">
+                    Undergraduate Degree
                   </span>
-                  <div>
-                    <p className="font-ui text-xs font-normal tracking-[0.28em] text-[#FF8C52] uppercase">
-                      Undergraduate Degree
-                    </p>
-                    <h3 className="mt-1 text-xl font-extrabold text-[#F4EDE4] sm:text-2xl">
-                      {EDUCATION_DATA.institution}
-                    </h3>
-                    <p className="mt-1 text-sm font-semibold text-[#C9BAB0] sm:text-base">
-                      {EDUCATION_DATA.degree}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-[#0A0808] p-4">
-                  <div className="flex items-center gap-2 font-ui text-xs tracking-[0.22em] text-[#8D8078] uppercase">
-                    <Calendar className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
-                    <span>Duration</span>
-                  </div>
-                  <p className="font-display mt-2 text-2xl tracking-wider text-[#F4EDE4]">
+                  <span className="font-mono text-xs text-[#A19FA8]">
                     {EDUCATION_DATA.period}
-                  </p>
+                  </span>
                 </div>
 
-                <div className="rounded-xl border border-[#F97316]/35 bg-[#F97316]/10 p-4">
-                  <p className="font-ui text-xs tracking-[0.22em] text-[#FFB488] uppercase">
-                    Cumulative GPA
-                  </p>
-                  <p className="font-display mt-2 text-2xl tracking-wider text-[#FFF3E8]">
-                    {EDUCATION_DATA.cgpa}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
+                <h3 className="mt-2 text-xl font-bold tracking-tight text-[#F5F0EB] sm:text-2xl">
+                  {EDUCATION_DATA.institution}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-[#A19FA8] sm:text-base">
+                  {EDUCATION_DATA.degree}
+                </p>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {EDUCATION_DATA.schooling.map((item, idx) => (
-              <Card
-                key={item.level}
-                style={{ "--stagger": idx + 1 } as CSSProperties}
-                className="scene-reveal flex flex-col justify-between p-5 hover:border-[#FF5C2C]/45"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-ui text-xs font-normal tracking-[0.26em] text-[#FF8C52] uppercase">
-                      {item.level}
-                    </span>
-                    <span className="font-mono text-xs text-[#8D8078]">{item.period}</span>
+                <div className="mt-5 flex flex-wrap items-center gap-6 border-t border-[#25232B] pt-4">
+                  <div>
+                    <p className="font-ui text-[11px] tracking-[0.22em] text-[#76747E] uppercase">
+                      Cumulative GPA
+                    </p>
+                    <p className="mt-0.5 font-mono text-xl font-semibold text-[#FDBA74]">
+                      {EDUCATION_DATA.cgpa}
+                    </p>
                   </div>
-                  <h3 className="mt-1.5 text-sm font-bold leading-snug text-[#F4EDE4]">
-                    {item.institution}
-                  </h3>
-                </div>
-
-                <div className="mt-3 border-t border-white/10 pt-2.5">
-                  <p className="font-mono text-xs font-semibold text-[#FFB488]">{item.result}</p>
+                  <div className="h-8 w-px bg-[#25232B]" aria-hidden="true" />
+                  <div>
+                    <p className="font-ui text-[11px] tracking-[0.22em] text-[#76747E] uppercase">
+                      Institution Code
+                    </p>
+                    <p className="mt-0.5 font-mono text-sm font-medium text-[#F5F0EB]">
+                      {EDUCATION_DATA.shortName}
+                    </p>
+                  </div>
                 </div>
               </Card>
+            </div>
+
+            {/* Class XII & Class X */}
+            {EDUCATION_DATA.schooling.map((item, idx) => (
+              <div
+                key={item.level}
+                style={{ "--stagger": idx + 2 } as CSSProperties}
+                className="reveal-up relative"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-6 -left-[29px] h-2.5 w-2.5 rounded-full border border-[#8B1E3F] bg-[#08080B]"
+                />
+                <Card className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-ui text-xs tracking-[0.24em] text-[#FDBA74] uppercase">
+                      {item.level}
+                    </span>
+                    <span className="font-mono text-xs text-[#76747E]">{item.period}</span>
+                  </div>
+                  <div className="mt-2 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+                    <h3 className="text-base font-semibold text-[#F5F0EB]">{item.institution}</h3>
+                    <p className="shrink-0 font-mono text-xs font-semibold text-[#F97316]">
+                      {item.result}
+                    </p>
+                  </div>
+                </Card>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Core CS Timeline Rail */}
-        <Card className="flex flex-col justify-between lg:col-span-5">
-          <div>
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-[#F97316]/30 bg-[#F97316]/12 text-[#FF8C52]">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-base font-bold text-[#F4EDE4]">Core CS Curriculum</h3>
-                <p className="text-xs text-[#8D8078]">
-                  Reinforced across production systems &amp; DSA
-                </p>
+        {/* Right: Core CS Curriculum Index */}
+        <div className="lg:col-span-5">
+          <Card className="flex h-full flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-[#25232B] pb-4">
+                <div>
+                  <p className="font-ui text-xs tracking-[0.26em] text-[#F97316] uppercase">
+                    Core Curriculum
+                  </p>
+                  <h3 className="mt-1 text-lg font-bold text-[#F5F0EB]">
+                    Computer Science Foundations
+                  </h3>
+                </div>
+                <span className="font-mono text-xs text-[#76747E]">
+                  0{EDUCATION_DATA.coursework.length}
+                </span>
               </div>
-            </div>
 
-            <div className="relative ml-2 pl-5">
-              <div
-                aria-hidden="true"
-                className="timeline-rail-draw absolute top-1 bottom-1 left-0 w-px bg-gradient-to-b from-[#F97316] via-[#C8382B]/70 to-transparent"
-              />
-              <ol className="space-y-3">
+              <ol className="mt-4 divide-y divide-[#25232B]/75">
                 {EDUCATION_DATA.coursework.map((course, idx) => (
                   <li
                     key={course}
-                    style={{ "--stagger": idx + 1 } as CSSProperties}
-                    className="scene-reveal relative"
+                    className="flex items-center justify-between gap-4 py-3.5 text-sm"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#F97316] bg-[#0B0808] shadow-[0_0_8px_rgba(249,115,22,0.65)]"
-                    />
-                    <div className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-white/[0.02] px-3.5 py-2.5 transition-colors hover:border-[#F97316]/40">
-                      <span className="text-xs font-semibold text-[#EDE3DA] sm:text-sm">
-                        {course}
-                      </span>
-                      <span className="font-mono text-[11px] text-[#8D8078]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
+                    <span className="font-medium text-[#F5F0EB]">{course}</span>
+                    <span className="font-mono text-xs text-[#76747E]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                   </li>
                 ))}
               </ol>
             </div>
-          </div>
-        </Card>
+
+            <p className="mt-6 border-t border-[#25232B] pt-4 text-xs leading-relaxed text-[#76747E]">
+              Applied across RESTful architectures, indexing and query design, asynchronous job
+              queues, and algorithmic optimization.
+            </p>
+          </Card>
+        </div>
       </div>
     </SectionContainer>
   );
