@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Mail, Menu, X } from "lucide-react";
+import { Briefcase, Download, Mail, Menu, X } from "lucide-react";
 import type { SlideDefinition } from "@/types/portfolio";
 import { PROFILE_DATA } from "@/data/profile";
 
@@ -9,9 +9,10 @@ interface NavbarProps {
   sections: SlideDefinition[];
   activeId: string;
   onNavigate: (id: string) => void;
+  onOpenRecruiterMode?: () => void;
 }
 
-export function Navbar({ sections, activeId, onNavigate }: NavbarProps) {
+export function Navbar({ sections, activeId, onNavigate, onOpenRecruiterMode }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeIndex = Math.max(
@@ -105,8 +106,19 @@ export function Navbar({ sections, activeId, onNavigate }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right Actions: Visible Resume + Contact + Mobile Toggle */}
+          {/* Right Actions: Recruiter Mode + Resume + Contact + Mobile Toggle */}
           <div className="flex shrink-0 items-center gap-2">
+            {onOpenRecruiterMode ? (
+              <button
+                type="button"
+                onClick={onOpenRecruiterMode}
+                className="font-ui hidden cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#F97316]/45 bg-[#F97316]/12 px-2.5 py-1.5 text-[11px] tracking-[0.14em] text-[#FDBA74] uppercase transition-colors hover:border-[#F97316] hover:bg-[#F97316]/20 hover:text-[#F5F0EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] md:inline-flex"
+              >
+                <Briefcase className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                <span>Recruiter Mode</span>
+              </button>
+            ) : null}
+
             {PROFILE_DATA.resumePdfUrl ? (
               <a
                 href={PROFILE_DATA.resumePdfUrl}
@@ -174,16 +186,32 @@ export function Navbar({ sections, activeId, onNavigate }: NavbarProps) {
             })}
           </div>
 
-          {PROFILE_DATA.resumePdfUrl ? (
-            <div className="mx-auto mt-3 flex max-w-3xl flex-wrap gap-2 border-t border-[#25232B] pt-3 sm:hidden">
-              <a
-                href={PROFILE_DATA.resumePdfUrl}
-                download={PROFILE_DATA.resumeFileName}
-                className="font-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#25232B] bg-[#110F16] px-3 py-2.5 text-xs tracking-[0.16em] text-[#F5F0EB] uppercase"
-              >
-                <Download className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
-                <span>Download Resume</span>
-              </a>
+          {(PROFILE_DATA.resumePdfUrl || onOpenRecruiterMode) ? (
+            <div className="mx-auto mt-3 flex max-w-3xl flex-wrap gap-2 border-t border-[#25232B] pt-3 md:hidden">
+              {onOpenRecruiterMode ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenRecruiterMode();
+                  }}
+                  className="font-ui inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#F97316]/50 bg-[#F97316]/12 px-3 py-2.5 text-xs tracking-[0.16em] text-[#FDBA74] uppercase"
+                >
+                  <Briefcase className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                  <span>Recruiter Mode</span>
+                </button>
+              ) : null}
+
+              {PROFILE_DATA.resumePdfUrl ? (
+                <a
+                  href={PROFILE_DATA.resumePdfUrl}
+                  download={PROFILE_DATA.resumeFileName}
+                  className="font-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#25232B] bg-[#110F16] px-3 py-2.5 text-xs tracking-[0.16em] text-[#F5F0EB] uppercase sm:hidden"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#F97316]" aria-hidden="true" />
+                  <span>Download Resume</span>
+                </a>
+              ) : null}
             </div>
           ) : null}
         </nav>

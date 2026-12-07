@@ -13,8 +13,8 @@ export function LeadershipSection() {
       title="Campus Governance & Student Initiatives"
       subtitle="Elected student representation and campus-wide event execution at IIIT Tiruchirappalli."
     >
-      <Card highlighted className="p-6 sm:p-8 lg:p-10">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#25232B] pb-6 md:flex-row md:items-end">
+      <Card highlighted className="-mt-3 p-6 sm:-mt-4 sm:p-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#25232B] pb-5 md:flex-row md:items-end">
           <div>
             <p className="font-ui text-xs tracking-[0.28em] text-[#F97316] uppercase">
               Elected Position
@@ -33,7 +33,7 @@ export function LeadershipSection() {
         </div>
 
         {/* Impact Metric Triad */}
-        <dl className="grid grid-cols-1 gap-6 border-b border-[#25232B] py-7 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#25232B]">
+        <dl className="grid grid-cols-1 gap-6 border-b border-[#25232B] py-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#25232B]">
           {LEADERSHIP_DATA.metrics.map((metric, idx) => (
             <div
               key={metric.label}
@@ -50,7 +50,7 @@ export function LeadershipSection() {
           ))}
         </dl>
 
-        <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <ul className="space-y-3.5 lg:col-span-8">
             {LEADERSHIP_DATA.highlights.map((item) => (
               <li

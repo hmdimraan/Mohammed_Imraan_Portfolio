@@ -1,11 +1,6 @@
-"use client";
-
-import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Calendar, ChevronDown, ChevronUp, GitBranch } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowUpRight, Calendar, GitBranch } from "lucide-react";
 import { EXPERIENCE_DATA } from "@/data/experience";
-import { EDUCATION_DATA } from "@/data/education";
-import { LEADERSHIP_DATA } from "@/data/leadership";
-import { ACHIEVEMENTS_DATA } from "@/data/achievements";
 import { SectionContainer } from "@/components/ui/SectionContainer";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -17,122 +12,16 @@ const IMPACT_TELEMETRY = [
   { value: "8", label: "Restaurants Covered" },
 ];
 
-type TimelineTrack = "All" | "Education" | "Internship" | "Leadership" | "Achievements";
-
-interface TimelineMilestone {
-  id: string;
-  track: Exclude<TimelineTrack, "All">;
-  period: string;
-  title: string;
-  organization: string;
-  identifyingDetail: string;
-  /** Additional non-duplicative facts revealed on expand; empty if no extra documented facts exist. */
-  expandedDetails: string[];
-}
-
-const TRACK_FILTERS: TimelineTrack[] = [
-  "All",
-  "Internship",
-  "Education",
-  "Leadership",
-  "Achievements",
-];
-
-const MILESTONES: TimelineMilestone[] = [
-  {
-    id: "internship-wsa",
-    track: "Internship",
-    period: EXPERIENCE_DATA[0]?.period ?? "June 2026 – July 2026",
-    title: EXPERIENCE_DATA[0]?.role ?? "MERN Stack Intern",
-    organization: EXPERIENCE_DATA[0]?.company ?? "Web Stack Academy",
-    identifyingDetail: EXPERIENCE_DATA[0]?.projectTitle ?? "FoodFlow – AI Food Ordering App",
-    expandedDetails: [
-      ...(EXPERIENCE_DATA[0]?.bullets ?? []),
-      `Stack applied: ${(EXPERIENCE_DATA[0]?.technologies ?? []).join(", ")}`,
-    ],
-  },
-  {
-    id: "leadership-council",
-    track: "Leadership",
-    period: LEADERSHIP_DATA.period,
-    title: LEADERSHIP_DATA.role,
-    organization: LEADERSHIP_DATA.organization,
-    identifyingDetail: "72%+ election vote share · 750+ students represented",
-    expandedDetails: [
-      "Coordinating directly with faculty and institute administration on student representation.",
-      "Organized cultural, technical, and sports events including Aahladh, Atrang, and Amity Cup.",
-      "Led campus-wide initiatives engaging 600+ students and secured administrative approval for month-long Ganesh Chaturthi celebrations.",
-    ],
-  },
-  {
-    id: "edu-btech",
-    track: "Education",
-    period: EDUCATION_DATA.period,
-    title: EDUCATION_DATA.degree,
-    organization: EDUCATION_DATA.institution,
-    identifyingDetail: `CGPA: ${EDUCATION_DATA.cgpa}`,
-    expandedDetails: EDUCATION_DATA.coursework.map(
-      (course, idx) => `CS Foundation ${String(idx + 1).padStart(2, "0")}: ${course}`,
-    ),
-  },
-  {
-    id: "achievements-verified",
-    track: "Achievements",
-    period: "C++ & Verified Assessments",
-    title: "Competitive Coding & Technical Credentials",
-    organization: "LeetCode · InsiderOne · HackerRank",
-    identifyingDetail: `${ACHIEVEMENTS_DATA.leetcode.problemsSolved} problems solved (${ACHIEVEMENTS_DATA.leetcode.language}) · ${ACHIEVEMENTS_DATA.leetcode.contestRating} rating`,
-    expandedDetails: [
-      `Algorithmic topics practiced: ${ACHIEVEMENTS_DATA.leetcode.topics.join(", ")}`,
-      ...ACHIEVEMENTS_DATA.certifications.map(
-        (group) =>
-          `${group.provider} (${group.credentials.length} credentials): ${group.credentials.join(", ")}`,
-      ),
-    ],
-  },
-  {
-    id: "edu-class-12",
-    track: "Education",
-    period: EDUCATION_DATA.schooling[0]?.period ?? "2022–2023",
-    title: EDUCATION_DATA.schooling[0]?.level ?? "Class XII",
-    organization:
-      EDUCATION_DATA.schooling[0]?.institution ??
-      "Velammal Higher Secondary School, Chennai, Tamil Nadu",
-    identifyingDetail: EDUCATION_DATA.schooling[0]?.result ?? "85%",
-    expandedDetails: [],
-  },
-  {
-    id: "edu-class-10",
-    track: "Education",
-    period: EDUCATION_DATA.schooling[1]?.period ?? "2020–2021",
-    title: EDUCATION_DATA.schooling[1]?.level ?? "Class X",
-    organization:
-      EDUCATION_DATA.schooling[1]?.institution ??
-      "Velammal Higher Secondary School, Chennai, Tamil Nadu",
-    identifyingDetail:
-      EDUCATION_DATA.schooling[1]?.result ?? "All Pass (COVID-19 Assessment)",
-    expandedDetails: [],
-  },
-];
-
 export function ExperienceSection() {
-  const [selectedTrack, setSelectedTrack] = useState<TimelineTrack>("All");
-  const [expandedId, setExpandedId] = useState<string>("internship-wsa");
-
-  const visibleMilestones =
-    selectedTrack === "All"
-      ? MILESTONES
-      : MILESTONES.filter((m) => m.track === selectedTrack);
-
   return (
     <SectionContainer
       id="experience"
       slideNumber="04"
-      eyebrow="Experience & Timeline"
-      title="Industry Internship & Milestones"
-      subtitle="End-to-end full-stack delivery alongside verified academic, leadership, and technical milestones."
+      eyebrow="Experience"
+      title="Industry Internship"
+      subtitle="Full-stack engineering delivery, API security, third-party integrations, and LLM evaluation at Web Stack Academy."
     >
-      <div className="space-y-10">
+      <div className="space-y-8">
         {EXPERIENCE_DATA.map((exp, idx) => (
           <Card
             key={`${exp.company}-${exp.role}`}
@@ -244,138 +133,6 @@ export function ExperienceSection() {
           </Card>
         ))}
 
-        {/* Interactive Professional Timeline (non-repetitive hierarchy) */}
-        <div className="rounded-xl border border-[#25232B] bg-[#0B0A0F]/85 p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#25232B] pb-5 md:flex-row md:items-center">
-            <div>
-              <p className="font-ui text-xs tracking-[0.26em] text-[#F97316] uppercase">
-                Interactive Timeline
-              </p>
-              <h3 className="mt-1 text-lg font-bold text-[#F5F0EB] sm:text-xl">
-                Education, Internship, Leadership &amp; Verified Milestones
-              </h3>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Filter professional timeline milestones"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {TRACK_FILTERS.map((track) => {
-                const isSelected = selectedTrack === track;
-                return (
-                  <button
-                    key={track}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedTrack(track)}
-                    className={`font-ui cursor-pointer rounded-md border px-3 py-1 text-[11px] tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316] ${
-                      isSelected
-                        ? "border-[#F97316] bg-[#F97316] font-medium text-[#060506]"
-                        : "border-[#25232B] bg-[#08080B] text-[#A19FA8] hover:border-[#3D3847] hover:text-[#F5F0EB]"
-                    }`}
-                  >
-                    {track}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="relative mt-6 pl-6">
-            <div
-              aria-hidden="true"
-              className="absolute top-2 bottom-2 left-0 w-px bg-gradient-to-b from-[#F97316] via-[#8B1E3F] to-[#25232B]"
-            />
-
-            <div className="space-y-4">
-              {visibleMilestones.map((item) => {
-                const isExpandable = item.expandedDetails.length > 0;
-                const isExpanded = isExpandable && expandedId === item.id;
-
-                const headerContent = (
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[11px] font-semibold text-[#F97316] uppercase">
-                        {item.track}
-                      </span>
-                      <span className="text-[#25232B]" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="font-mono text-xs text-[#76747E]">{item.period}</span>
-                    </div>
-                    <p className="mt-1 text-sm font-bold text-[#F5F0EB] sm:text-base">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#A19FA8]">{item.organization}</p>
-                    <p className="mt-1 font-mono text-xs text-[#FDBA74]">
-                      {item.identifyingDetail}
-                    </p>
-                  </div>
-                );
-
-                return (
-                  <div key={item.id} className="relative">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute top-5 -left-[29px] h-2.5 w-2.5 rounded-full border-2 bg-[#08080B] ${
-                        isExpanded ? "border-[#F97316]" : "border-[#8B1E3F]"
-                      }`}
-                    />
-
-                    <div
-                      className={`rounded-lg border transition-colors ${
-                        isExpanded
-                          ? "border-[#F97316]/45 bg-[#100E15]"
-                          : "border-[#25232B] bg-[#08080B]/80 hover:border-[#3D3847]"
-                      }`}
-                    >
-                      {isExpandable ? (
-                        <button
-                          type="button"
-                          onClick={() => setExpandedId(isExpanded ? "" : item.id)}
-                          aria-expanded={isExpanded}
-                          className="flex w-full cursor-pointer items-start justify-between gap-4 p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
-                        >
-                          {headerContent}
-                          <span className="mt-1 shrink-0 text-[#A19FA8]">
-                            {isExpanded ? (
-                              <ChevronUp className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
-                            ) : (
-                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                            )}
-                          </span>
-                        </button>
-                      ) : (
-                        <div className="p-4">{headerContent}</div>
-                      )}
-
-                      {isExpanded ? (
-                        <div className="border-t border-[#25232B] px-4 pt-3 pb-4">
-                          <ul className="space-y-1.5">
-                            {item.expandedDetails.map((detail) => (
-                              <li
-                                key={detail}
-                                className="flex items-start gap-2 text-xs leading-relaxed text-[#E2DCE4]"
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F97316]"
-                                />
-                                <span>{detail}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
       </div>
     </SectionContainer>
   );

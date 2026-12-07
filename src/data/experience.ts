@@ -7,10 +7,10 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     period: "June 2026 – July 2026",
     projectTitle: "FoodFlow – AI Food Ordering App",
     bullets: [
-      "Developed FoodFlow end to end using React.js, Redux Toolkit, Node.js, Express.js and MongoDB, building centralized state management and RESTful APIs across 5 domains: users, restaurants, menus, cart and orders.",
-      "Secured the application with JWT-protected routes and role-based access control, handled asynchronous API operations, and integrated Stripe payments, Cloudinary, Nodemailer, coupons and Vercel deployment.",
-      "Built 2 LLM workflows using prompt engineering, tool use, context memory and structured JSON: food metadata generation (5 schema-validated attributes, including tags and allergens) and review sentiment, summary and topic analysis.",
-      "Evaluated LLM output consistency and relevance using a 560-review dataset spanning 8 restaurants.",
+      "Owned end-to-end delivery of FoodFlow as an internship engineering project across React.js/Redux Toolkit frontend workflows, Node.js/Express.js services, and MongoDB schemas.",
+      "Implemented RESTful APIs across 5 operational domains (users, restaurants, menus, cart, orders) secured with JWT-protected routes and role-based access control (RBAC).",
+      "Integrated asynchronous third-party workflows including Stripe payments, promotional coupons, Cloudinary image storage, Nodemailer transactional emails, and Vercel deployment.",
+      "Delivered and benchmarked 2 LLM workflows (prompt engineering, tool use, context memory, schema-validated JSON), evaluating consistency and relevance against a 560-review dataset spanning 8 restaurants.",
     ],
     technologies: [
       "React.js",

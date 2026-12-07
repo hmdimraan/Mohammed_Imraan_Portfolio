@@ -10,7 +10,7 @@ export const LEADERSHIP_DATA: LeadershipData = {
     { value: "600+", label: "Students Engaged in Initiatives" },
   ],
   highlights: [
-    "Elected with 72%+ votes, representing 750+ students and coordinating directly with faculty and institute administration.",
+    "Elected with over 72% of the student vote, representing 750+ students and coordinating directly with faculty and institute administration.",
     "Organized major cultural, technical, and sports events including Aahladh, Atrang, and Amity Cup.",
     "Led campus-wide student initiatives engaging 600+ students and secured administrative approval for month-long Ganesh Chaturthi celebrations.",
   ],

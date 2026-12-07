@@ -6,11 +6,10 @@ export const ACHIEVEMENTS_DATA: AchievementsData = {
     contestRating: "1656",
     language: "C++",
     summary:
-      "Solved 300+ LeetCode problems using C++ and achieved a 1656 LeetCode contest rating, demonstrating proficiency in algorithmic problem solving and complexity analysis.",
+      "Consistent competitive programming practice in C++ focused on algorithmic problem solving across trees, graphs, search, and dynamic programming.",
     topics: [
       "Data Structures",
       "Algorithms",
-      "Complexity Analysis",
       "Graphs",
       "Binary Search",
       "Sorting",

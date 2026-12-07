@@ -89,8 +89,38 @@ const PROJECT_SCHEMATICS: Record<
       },
     ],
   },
+  databasesync: {
+    code: "SYS-03 // .NET 10 + C#",
+    domainLabel: "SQL Server to MariaDB Schema & Data Sync Pipeline",
+    nodes: [
+      {
+        label: "Source Discovery",
+        detail: "SQL Server · GetAllTables · Metadata",
+        explanation:
+          "Queries SQL Server stored procedures and INFORMATION_SCHEMA.COLUMNS via Microsoft.Data.SqlClient to read table definitions and DataTable row sets.",
+      },
+      {
+        label: "Schema Sync Engine",
+        detail: "SchemaComparer · CREATE · ALTER · DROP",
+        explanation:
+          "Maps SQL Server types and primary keys to MariaDB (InnoDB / utf8mb4), creating new tables, dropping extra ones, and adding or dropping columns.",
+      },
+      {
+        label: "Data & SHA-256 Sync",
+        detail: "DataSynchronizer · SHA-256 · Full Refresh",
+        explanation:
+          "Serializes table rows into pipe-delimited SHA-256 digests and executes TRUNCATE + escaped INSERT batches via MySql.Data.",
+      },
+      {
+        label: "State & Logging",
+        detail: "TableHashes.json · SyncLogs.txt · appsettings.json",
+        explanation:
+          "Persists table hashes with Newtonsoft.Json, reads configuration bindings, and writes timestamped operational logs.",
+      },
+    ],
+  },
   "feedback-intelligence": {
-    code: "SYS-03 // AWS SERVERLESS",
+    code: "SYS-04 // AWS SERVERLESS",
     domainLabel: "Event-Driven Asynchronous Pipeline with DLQ Resilience",
     nodes: [
       {
@@ -121,13 +151,48 @@ const PROJECT_SCHEMATICS: Record<
   },
 };
 
-export function ProjectsSection() {
+export interface RequestedProjectAction {
+  projectId: string;
+  openCaseStudy?: boolean;
+  nonce: number;
+}
+
+interface ProjectsSectionProps {
+  requestedProject?: RequestedProjectAction | null;
+}
+
+export function ProjectsSection({ requestedProject }: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>("All");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [caseStudyProject, setCaseStudyProject] = useState<ProjectItem | null>(null);
   const [selectedLayerIdx, setSelectedLayerIdx] = useState<number>(0);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!requestedProject) return;
+    const targetProject = PROJECTS_DATA.find((p) => p.id === requestedProject.projectId);
+    if (!targetProject) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      setSelectedCategory("All");
+      setActiveId(targetProject.id);
+
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(`project-${targetProject.id}`);
+        if (el) {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+        }
+        if (requestedProject.openCaseStudy) {
+          setSelectedLayerIdx(0);
+          setCaseStudyProject(targetProject);
+        }
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [requestedProject]);
 
   const filteredProjects =
     selectedCategory === "All"
@@ -164,7 +229,7 @@ export function ProjectsSection() {
       slideNumber="05"
       eyebrow="Selected Projects"
       title="Featured Engineering Work"
-      subtitle="Full-stack web platforms, multi-service hybrid retrieval engines, and event-driven serverless AI pipelines."
+      subtitle="Full-stack web platforms, multi-service hybrid retrieval engines, cross-database synchronization tooling, and event-driven serverless AI pipelines."
     >
       {/* Interactive Category Filters */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -213,12 +278,13 @@ export function ProjectsSection() {
           return (
             <article
               key={project.id}
+              id={`project-${project.id}`}
               style={{ "--stagger": index + 1 } as CSSProperties}
               onMouseEnter={() => setActiveId(project.id)}
               onMouseLeave={() => setActiveId(null)}
               onFocusCapture={() => setActiveId(project.id)}
               onBlurCapture={() => setActiveId(null)}
-              className={`reveal-up group relative overflow-hidden rounded-xl border bg-[#0B0A0F]/90 transition-[border-color,box-shadow] duration-300 ${
+              className={`reveal-up group relative scroll-mt-24 overflow-hidden rounded-xl border bg-[#0B0A0F]/90 transition-[border-color,box-shadow] duration-300 ${
                 isHighlighted
                   ? "border-[#F97316]/55 shadow-[0_28px_70px_-30px_rgba(249,115,22,0.28)]"
                   : "border-[#25232B] hover:border-[#3D3847]"

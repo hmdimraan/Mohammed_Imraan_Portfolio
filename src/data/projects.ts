@@ -94,6 +94,50 @@ export const PROJECTS_DATA: ProjectItem[] = [
     },
   },
   {
+    id: "databasesync",
+    title: "DatabaseSync",
+    subtitle: "SQL Server to MariaDB Schema & Data Sync Engine",
+    badge: ".NET 10 · C# · Sync",
+    categories: ["Backend"],
+    description:
+      "Automated SQL Server to MariaDB synchronization console tool in C# (.NET 10) providing cross-engine schema diffing, type mapping, SHA-256 table hashing, and full-refresh data loading.",
+    technologies: [
+      "C#",
+      ".NET 10",
+      "Microsoft SQL Server",
+      "MariaDB",
+      "Microsoft.Data.SqlClient",
+      "MySql.Data",
+      "SHA-256",
+      "Newtonsoft.Json",
+    ],
+    contributions: [
+      "Built automated table and column discovery from SQL Server (GetAllTables stored procedure and INFORMATION_SCHEMA.COLUMNS) paired with dynamic MariaDB DDL reconciliation.",
+      "Engineered cross-engine type mapping, InnoDB/utf8mb4 table creation, column add/drop alteration, and primary key (Id, *ID, MigrationId) AUTO_INCREMENT mapping.",
+      "Implemented deterministic pipe-delimited row serialization with SHA-256 table hashing persisted to JSON (TableHashes.json), full-refresh table sync, and timestamped execution logging.",
+    ],
+    results: [
+      "Automated cross-engine schema alignment (CREATE / ALTER / DROP) from SQL Server to MariaDB",
+      "Deterministic SHA-256 table content hash tracking persisted across runs in TableHashes.json",
+      "Configuration-driven execution (appsettings.json) with timestamped error and audit logging",
+    ],
+    githubUrl: "https://github.com/hmdimraan/DatabaseSync",
+    liveDemoUrl: null,
+    caseStudy: {
+      architectureSummary:
+        "Modular C# (.NET 10) console synchronization pipeline separating SQL Server metadata/data extraction (SqlServerService) and MariaDB execution (MariaDbService) across two orchestrated stages: SchemaComparer for DDL alignment and DataSynchronizer for SHA-256 table hashing and full-refresh row replication.",
+      implementationHighlights: [
+        "SchemaComparer inspects SQL Server INFORMATION_SCHEMA metadata to create missing MariaDB tables (InnoDB, utf8mb4), remove obsolete tables, add/drop mismatched columns, and translate SQL Server types (int, bigint, bit, decimal, datetime2, nvarchar, uniqueidentifier).",
+        "DataSynchronizer deterministically serializes DataTable rows (normalizing DBNull and DateTime values), computes SHA-256 hex digests, persists hashes via HashStorage into Hashes/TableHashes.json, and performs TRUNCATE TABLE + type-safe INSERT batches.",
+        "Program.cs loads appsettings.json bindings via Microsoft.Extensions.Configuration and wraps execution with timestamped Logger output written to Logs/SyncLogs.txt.",
+      ],
+      engineeringDecisions: [
+        "Isolated DDL schema alignment before row replication so column additions, drops, and mapped MariaDB types match source records prior to insertion.",
+        "Combined SHA-256 table hash persistence with active full-refresh table replacement to maintain target data consistency when source rows or schemas evolve.",
+      ],
+    },
+  },
+  {
     id: "feedback-intelligence",
     title: "Feedback Intelligence",
     subtitle: "Serverless AI Backend",

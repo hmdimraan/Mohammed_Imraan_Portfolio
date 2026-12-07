@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
-import { ABOUT_PILLARS } from "@/data/about";
-import { PROFILE_DATA } from "@/data/profile";
+import { ABOUT_PILLARS, ABOUT_SUMMARY } from "@/data/about";
 import { SectionContainer } from "@/components/ui/SectionContainer";
 
 export function AboutSection() {
@@ -16,17 +15,17 @@ export function AboutSection() {
         <div className="flex flex-col justify-between gap-6 lg:col-span-5">
           <div>
             <p className="text-lg font-medium leading-relaxed text-[#F5F0EB] sm:text-xl lg:text-[1.3rem]">
-              I work across frontend experiences, backend engineering, databases and AI-powered
-              integrations — turning ideas into functional, scalable web applications.
+              {ABOUT_SUMMARY}
             </p>
           </div>
 
           <div className="border-t border-[#25232B] pt-5">
             <p className="font-ui text-[11px] tracking-[0.26em] text-[#76747E] uppercase">
-              Institution &amp; Trajectory
+              Engineering Approach
             </p>
-            <p className="mt-1 font-mono text-sm font-medium text-[#FDBA74]">
-              {PROFILE_DATA.institutionShort} · 2023–2027
+            <p className="mt-1.5 text-sm leading-relaxed text-[#A19FA8]">
+              Clear architectural boundaries, schema-validated integrations, and empirical testing
+              from prototype to deployment.
             </p>
           </div>
         </div>

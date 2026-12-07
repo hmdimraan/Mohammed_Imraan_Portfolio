@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowDownRight, ArrowRight, ExternalLink, Mail } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Briefcase, ExternalLink, Mail } from "lucide-react";
 import { PROFILE_DATA } from "@/data/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ResumeDownloadButton } from "@/components/ui/ResumeDownloadButton";
@@ -10,9 +10,10 @@ import { MagneticAction } from "@/components/ui/MagneticAction";
 
 interface HeroSectionProps {
   onNavigate: (id: string) => void;
+  onOpenRecruiterMode?: () => void;
 }
 
-export function HeroSection({ onNavigate }: HeroSectionProps) {
+export function HeroSection({ onNavigate, onOpenRecruiterMode }: HeroSectionProps) {
   const reducedMotion = useReducedMotion();
   const auraParallaxRef = useRef<HTMLDivElement | null>(null);
 
@@ -55,14 +56,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     <section
       id="hero"
       aria-labelledby="hero-heading"
-      className="relative mx-auto flex min-h-[calc(100dvh-4.25rem)] w-full max-w-7xl scroll-mt-20 flex-col justify-between px-5 pt-4 pb-16 sm:px-8 sm:pt-8 sm:pb-16 lg:px-12 lg:pt-8 lg:pb-16"
+      className="relative mx-auto flex min-h-[calc(100dvh-4.25rem)] w-full max-w-7xl scroll-mt-20 flex-col justify-between px-5 pt-4 pb-24 sm:px-8 sm:pt-6 sm:pb-24 lg:px-12 lg:pt-5 lg:pb-10"
     >
-      <div className="grid flex-1 grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="grid flex-1 grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-6">
         {/* Left: Editorial Display Typography & Primary Actions */}
         <div className="order-2 flex flex-col items-start lg:order-1 lg:col-span-7">
           <div
             style={{ "--stagger": 0 } as CSSProperties}
-            className="reveal-up mb-3 flex flex-wrap items-center gap-3 sm:mb-5"
+            className="reveal-up mb-3 flex flex-wrap items-center gap-3 sm:mb-4"
           >
             <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[#F97316]">
               01
@@ -76,7 +77,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           <h1
             id="hero-heading"
             style={{ "--stagger": 1 } as CSSProperties}
-            className="reveal-clip font-display text-[3.1rem] leading-[0.92] tracking-[0.02em] text-[#F5F0EB] uppercase sm:text-[4.6rem] lg:text-[5.5rem]"
+            className="reveal-clip font-display text-[3.1rem] leading-[0.92] tracking-[0.02em] text-[#F5F0EB] uppercase sm:text-[4.4rem] lg:text-[4.8rem] xl:text-[5.4rem]"
           >
             <span className="block">{firstLine}</span>
             {secondLine ? (
@@ -86,14 +87,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
           <p
             style={{ "--stagger": 2 } as CSSProperties}
-            className="reveal-up mt-3 max-w-xl text-sm font-medium leading-snug text-[#FDBA74] sm:mt-5 sm:text-lg"
+            className="reveal-up mt-3 max-w-xl text-sm font-medium leading-snug text-[#FDBA74] sm:mt-4 sm:text-lg"
           >
             {PROFILE_DATA.roleTitle}
           </p>
 
           <p
             style={{ "--stagger": 3 } as CSSProperties}
-            className="reveal-up mt-2.5 max-w-xl text-xs leading-relaxed text-[#A19FA8] sm:mt-3.5 sm:text-[15px]"
+            className="reveal-up mt-2.5 max-w-xl text-xs leading-relaxed text-[#A19FA8] sm:mt-3 sm:text-[15px]"
           >
             {PROFILE_DATA.summary}
           </p>
@@ -101,7 +102,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           {/* Primary Action Bar */}
           <div
             style={{ "--stagger": 4 } as CSSProperties}
-            className="reveal-up mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3"
+            className="reveal-up mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3"
           >
             <MagneticAction>
               <button
@@ -113,6 +114,17 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </MagneticAction>
+
+            {onOpenRecruiterMode ? (
+              <button
+                type="button"
+                onClick={onOpenRecruiterMode}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#F97316]/55 bg-[#F97316]/12 px-4 py-2.5 text-sm font-semibold text-[#FDBA74] transition-colors hover:border-[#F97316] hover:bg-[#F97316]/20 hover:text-[#F5F0EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+              >
+                <Briefcase className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
+                <span>Recruiter Mode</span>
+              </button>
+            ) : null}
 
             <ResumeDownloadButton
               resumePdfUrl={PROFILE_DATA.resumePdfUrl}
@@ -157,7 +169,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
         {/* Right: Existing Portrait Staged with Studio Crimson/Ember Depth */}
         <div className="reveal-portrait order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
-          <div className="relative flex w-full max-w-[195px] items-end justify-center sm:max-w-[320px] lg:max-w-[430px]">
+          <div className="relative flex w-full max-w-[185px] items-end justify-center sm:max-w-[260px] lg:max-w-[370px] xl:max-w-[420px]">
             {/* Minimalist architectural corner brackets */}
             <div
               aria-hidden="true"
@@ -202,7 +214,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
       {/* Bottom Telemetry Strip + Scroll Indicator (leaves lower-right dock clear for Byte) */}
       <div
         style={{ "--stagger": 6 } as CSSProperties}
-        className="reveal-up mt-6 flex flex-col justify-between gap-5 border-t border-[#25232B] pt-5 sm:mt-8 lg:flex-row lg:items-center lg:pr-64"
+        className="reveal-up mt-5 flex flex-col justify-between gap-4 border-t border-[#25232B] pt-4 sm:mt-6 sm:pr-16 lg:mt-4 lg:flex-row lg:items-center lg:pr-64"
       >
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#25232B]">
           {PROFILE_DATA.quickProof.map((item, idx) => (

@@ -3,7 +3,7 @@ import type { SkillGroup } from "@/types/portfolio";
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     category: "Programming Languages",
-    items: ["C++", "Java", "Python", "JavaScript", "TypeScript", "C#", "SQL"],
+    items: ["C++", "Java", "Python", "JavaScript", "TypeScript", "C#"],
   },
   {
     category: "Frontend Development",
@@ -23,7 +23,9 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     category: "Databases",
     items: [
+      "SQL",
       "Microsoft SQL Server",
+      "MariaDB",
       "MongoDB",
       "PostgreSQL",
       "MySQL",
