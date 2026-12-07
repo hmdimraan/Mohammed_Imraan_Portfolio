@@ -12,6 +12,12 @@ import { SKILL_GROUPS } from "@/data/skills";
 export interface AssistantContext {
   lastTopicId?: string | null;
   lastProjectId?: string | null;
+  lastComponent?: string | null;
+}
+
+export interface ConversationTurnLite {
+  role: "user" | "assistant";
+  content: string;
 }
 
 export interface AssistantReply {
@@ -360,6 +366,385 @@ function matchSpecificSkillQuestion(normalized: string): AssistantReply | null {
   return null;
 }
 
+function inferContextFromHistory(
+  context: AssistantContext,
+  history: ConversationTurnLite[] = [],
+): AssistantContext {
+  let lastProjectId = context.lastProjectId ?? null;
+  let lastTopicId = context.lastTopicId ?? null;
+  let lastComponent = context.lastComponent ?? null;
+
+  const recentTurns = history.slice(-6).reverse();
+  for (const turn of recentTurns) {
+    const lower = turn.content.toLowerCase();
+    if (!lastProjectId) {
+      if (lower.includes("databasesync") || lower.includes("database sync") || lower.includes("mariadb")) {
+        lastProjectId = "databasesync";
+        lastTopicId = lastTopicId ?? "databasesync";
+      } else if (lower.includes("foodflow") || lower.includes("food ordering")) {
+        lastProjectId = "foodflow";
+        lastTopicId = lastTopicId ?? "foodflow";
+      } else if (lower.includes("shopsphere") || lower.includes("hybrid recommendation")) {
+        lastProjectId = "shopsphere";
+        lastTopicId = lastTopicId ?? "shopsphere";
+      } else if (lower.includes("feedback intelligence") || lower.includes("sqs")) {
+        lastProjectId = "feedback-intelligence";
+        lastTopicId = lastTopicId ?? "feedback-intelligence";
+      }
+    }
+    if (!lastComponent) {
+      if (lower.includes("schemacomparer")) lastComponent = "SchemaComparer";
+      else if (lower.includes("datasynchronizer")) lastComponent = "DataSynchronizer";
+      else if (lower.includes("sqlserverservice")) lastComponent = "SqlServerService";
+      else if (lower.includes("mariadbservice")) lastComponent = "MariaDbService";
+      else if (lower.includes("hashstorage") || lower.includes("sha-256") || lower.includes("sha256")) {
+        lastComponent = "SHA-256 Hashing";
+      } else if (lower.includes("redux")) lastComponent = "Redux Toolkit";
+      else if (lower.includes("flask")) lastComponent = "Flask AI Service";
+    }
+    if (!lastTopicId) {
+      if (lower.includes("web stack academy") || lower.includes("internship")) lastTopicId = "experience";
+      else if (lower.includes("general secretary") || lower.includes("student council")) lastTopicId = "leadership";
+      else if (lower.includes("leetcode") || lower.includes("1656")) lastTopicId = "leetcode";
+      else if (lower.includes("iiit") || lower.includes("cgpa")) lastTopicId = "education";
+    }
+  }
+
+  return { lastProjectId, lastTopicId, lastComponent };
+}
+
+function handleSpecializedEngineeringQueries(
+  trimmed: string,
+  normalized: string,
+  resolvedContext: AssistantContext,
+): AssistantReply | null {
+  const lower = trimmed.toLowerCase();
+
+  // 1. Specific component / mechanism deep-dives (DatabaseSync & other systems)
+  if (/\bschemacomparer\b|\bschema sync\b|\bschema comparison\b|\bschema diff/i.test(lower)) {
+    const dbSync = PROJECTS_DATA.find((p) => p.id === "databasesync")!;
+    return {
+      answer:
+        "In DatabaseSync, SchemaComparer handles automated DDL alignment from Microsoft SQL Server to MariaDB prior to row replication.",
+      highlights: [
+        dbSync.caseStudy.implementationHighlights[0],
+        "Maps SQL Server types (int, bigint, bit, decimal, datetime2, nvarchar, uniqueidentifier) to MariaDB equivalents and configures primary keys (Id, *ID, MigrationId with AUTO_INCREMENT).",
+        "Creates missing tables with InnoDB / utf8mb4, drops removed tables, and runs ALTER TABLE ADD/DROP COLUMN when columns drift.",
+      ],
+      sourceTopicIds: ["databasesync"],
+      shortcuts: [
+        { label: "Explore DatabaseSync", sectionId: "projects", projectId: "databasesync" },
+        { label: "Open DatabaseSync Case Study", sectionId: "projects", projectId: "databasesync", openCaseStudy: true },
+      ],
+      followUps: ["Why did he use SHA-256 in DatabaseSync?", "What alternatives were considered?"],
+      isUnknown: false,
+      nextContext: {
+        lastTopicId: "databasesync",
+        lastProjectId: "databasesync",
+        lastComponent: "SchemaComparer",
+      },
+    };
+  }
+
+  if (
+    /\bdatasynchronizer\b|\bhashstorage\b|\btablehashes\b|\bsha[\s-]?256\b|\bhash(?:ing|es)?\b/i.test(lower) &&
+    (lower.includes("databasesync") ||
+      lower.includes("hash") ||
+      lower.includes("sha") ||
+      resolvedContext.lastProjectId === "databasesync")
+  ) {
+    return {
+      answer:
+        "In DatabaseSync, DataSynchronizer and HashStorage generate deterministic pipe-delimited row SHA-256 digests saved in Hashes/TableHashes.json to track table content state across runs alongside full-refresh loading into MariaDB.",
+      highlights: [
+        "GenerateHash(DataTable) normalizes DBNull to \"NULL\" and DateTime values to \"yyyy-MM-dd HH:mm:ss\" before computing a SHA-256 hex digest with Convert.ToHexString.",
+        "HashStorage persists table hashes via Newtonsoft.Json, while DataSynchronizer executes TRUNCATE TABLE + type-safe escaped INSERT batches and logs changed tables via Logger (Logs/SyncLogs.txt).",
+        "Design choice: active full-refresh replacement guarantees MariaDB stays strictly consistent whenever schemas or source rows change, while SHA-256 tracking logs and audits table state.",
+      ],
+      sourceTopicIds: ["databasesync"],
+      shortcuts: [
+        { label: "Explore DatabaseSync", sectionId: "projects", projectId: "databasesync" },
+        { label: "Open DatabaseSync Case Study", sectionId: "projects", projectId: "databasesync", openCaseStudy: true },
+      ],
+      followUps: ["How does SchemaComparer work?", "What alternatives were considered?"],
+      isUnknown: false,
+      nextContext: {
+        lastTopicId: "databasesync",
+        lastProjectId: "databasesync",
+        lastComponent: "DataSynchronizer",
+      },
+    };
+  }
+
+  if (/\bsqlserverservice\b|\bmariadbservice\b/i.test(lower)) {
+    return {
+      answer:
+        "SqlServerService and MariaDbService isolate source and target database operations cleanly behind separate service classes in DatabaseSync (.NET 10 / C#).",
+      highlights: [
+        "SqlServerService connects via Microsoft.Data.SqlClient, discovers tables with the GetAllTables stored procedure, queries INFORMATION_SCHEMA.COLUMNS, and extracts DataTable snapshots.",
+        "MariaDbService connects via MySql.Data to execute DDL table/column updates and TRUNCATE + escaped row insertions into MariaDB.",
+      ],
+      sourceTopicIds: ["databasesync"],
+      shortcuts: [
+        { label: "Explore DatabaseSync", sectionId: "projects", projectId: "databasesync" },
+        { label: "Open DatabaseSync Case Study", sectionId: "projects", projectId: "databasesync", openCaseStudy: true },
+      ],
+      followUps: ["Why did he use SHA-256 in DatabaseSync?", "Explain that in more detail"],
+      isUnknown: false,
+      nextContext: {
+        lastTopicId: "databasesync",
+        lastProjectId: "databasesync",
+        lastComponent: "SqlServerService / MariaDbService",
+      },
+    };
+  }
+
+  // 2. "How does that component work?" contextual follow-up
+  if (/\bthat component\b|\bcomponent work\b|\bthis component\b/i.test(lower)) {
+    if (resolvedContext.lastComponent === "SchemaComparer") {
+      return handleSpecializedEngineeringQueries("How does SchemaComparer work?", normalized, resolvedContext);
+    }
+    if (
+      resolvedContext.lastComponent === "DataSynchronizer" ||
+      resolvedContext.lastComponent === "SHA-256 Hashing"
+    ) {
+      return handleSpecializedEngineeringQueries(
+        "How does DataSynchronizer SHA-256 work?",
+        normalized,
+        resolvedContext,
+      );
+    }
+    if (resolvedContext.lastProjectId) {
+      const proj = PROJECTS_DATA.find((p) => p.id === resolvedContext.lastProjectId);
+      if (proj) {
+        return {
+          answer: `${proj.title} architecture components: ${proj.caseStudy.architectureSummary}`,
+          highlights: proj.caseStudy.implementationHighlights.slice(0, 3),
+          sourceTopicIds: [proj.id],
+          shortcuts: [
+            { label: `Open ${proj.title} Case Study`, sectionId: "projects", projectId: proj.id, openCaseStudy: true },
+            { label: `Explore ${proj.title}`, sectionId: "projects", projectId: proj.id },
+          ],
+          followUps: ["What alternatives were considered?", "Explain that in more detail"],
+          isUnknown: false,
+          nextContext: { ...resolvedContext, lastTopicId: proj.id, lastProjectId: proj.id },
+        };
+      }
+    }
+  }
+
+  // 3. Design decisions, trade-offs & "What alternatives were considered?"
+  if (
+    /\balternatives?\b|\btrade[-\s]?offs?\b|\bdesign decisions?\b|\bwhy did (he|imraan) choose\b/i.test(
+      lower,
+    )
+  ) {
+    const activeProject = resolvedContext.lastProjectId
+      ? PROJECTS_DATA.find((p) => p.id === resolvedContext.lastProjectId)
+      : null;
+
+    if (activeProject) {
+      return {
+        answer: `Verified architectural decisions documented for ${activeProject.title}: ${activeProject.caseStudy.engineeringDecisions.join(" ")} Specific rejected external tools beyond these documented design choices are not detailed in the portfolio.`,
+        highlights: [
+          ...activeProject.caseStudy.engineeringDecisions,
+          `Core stack chosen: ${activeProject.technologies.slice(0, 6).join(", ")}`,
+        ],
+        sourceTopicIds: [activeProject.id],
+        shortcuts: [
+          {
+            label: `Open ${activeProject.title} Case Study`,
+            sectionId: "projects",
+            projectId: activeProject.id,
+            openCaseStudy: true,
+          },
+          { label: `Explore ${activeProject.title}`, sectionId: "projects", projectId: activeProject.id },
+        ],
+        followUps: ["Explain that in more detail", "Explore his other projects"],
+        isUnknown: false,
+        nextContext: { ...resolvedContext, lastTopicId: activeProject.id, lastProjectId: activeProject.id },
+      };
+    }
+
+    return {
+      answer:
+        "Across his four featured systems, Imraan documents concrete architectural trade-offs focused on decoupling, validation, and reliability. Specific rejected third-party alternatives outside these verified decisions are not listed in the portfolio.",
+      highlights: PROJECTS_DATA.map((p) => `${p.title}: ${p.caseStudy.engineeringDecisions[0]}`),
+      sourceTopicIds: ["projects-summary"],
+      shortcuts: [
+        { label: "Explore Projects", sectionId: "projects" },
+        { label: "Open DatabaseSync Case Study", sectionId: "projects", projectId: "databasesync", openCaseStudy: true },
+      ],
+      followUps: ["Explain DatabaseSync", "Explain FoodFlow"],
+      isUnknown: false,
+      nextContext: { lastTopicId: "projects-summary" },
+    };
+  }
+
+  // 4. Side-by-side comparison of two named projects (e.g. "Compare DatabaseSync and ShopSphere")
+  const mentionedProjects = PROJECTS_DATA.filter(
+    (p) =>
+      lower.includes(p.id) ||
+      lower.includes(p.title.toLowerCase()) ||
+      (p.id === "databasesync" && lower.includes("database sync")) ||
+      (p.id === "feedback-intelligence" && lower.includes("feedback")),
+  );
+  if (mentionedProjects.length >= 2 && /\b(compare|versus|vs\b|difference|contrast)\b/i.test(lower)) {
+    const [p1, p2] = mentionedProjects;
+    return {
+      answer: `Comparison of ${p1.title} vs ${p2.title}:\n• ${p1.title} (${p1.subtitle}): ${p1.description}\n• ${p2.title} (${p2.subtitle}): ${p2.description}`,
+      highlights: [
+        `${p1.title} Stack: ${p1.technologies.join(", ")} | Demo: ${p1.liveDemoUrl ? "Deployed" : "GitHub source only"}`,
+        `${p2.title} Stack: ${p2.technologies.join(", ")} | Demo: ${p2.liveDemoUrl ? "Deployed" : "GitHub source only"}`,
+        `${p1.title} vs ${p2.title} Focus: ${p1.results[0]} vs ${p2.results[0]}`,
+      ],
+      sourceTopicIds: [p1.id, p2.id],
+      shortcuts: [
+        { label: `Explore ${p1.title}`, sectionId: "projects", projectId: p1.id },
+        { label: `Explore ${p2.title}`, sectionId: "projects", projectId: p2.id },
+      ],
+      followUps: [`Open ${p1.title} Case Study`, `Open ${p2.title} Case Study`],
+      isUnknown: false,
+      nextContext: { lastTopicId: p1.id, lastProjectId: p1.id },
+    };
+  }
+
+  // 5. Engineering challenges synthesis
+  if (/\bengineering challenges?\b|\bchallenges? (he|imraan|have i) (solved|demonstrated|faced)\b/i.test(lower)) {
+    return {
+      answer:
+        "Across four documented systems and his internship, Imraan tackled schema drift synchronization, polyglot service decoupling, structured LLM JSON reliability, and asynchronous serverless fault tolerance.",
+      highlights: [
+        "DatabaseSync: Cross-engine SQL Server -> MariaDB type/key translation, DDL diffing, and deterministic SHA-256 table hashing.",
+        "FoodFlow & Feedback Intelligence: Schema-validated LLM JSON extraction evaluated on 560 reviews plus SQS + DLQ partial batch-failure recovery.",
+        "ShopSphere: Blending 4 recommendation signals (TF-IDF, embeddings, user behaviour, co-occurrence) at 85%+ relevance across a polyglot Angular / ASP.NET Core / Flask stack.",
+      ],
+      sourceTopicIds: ["projects-summary", "foodflow", "shopsphere", "databasesync", "feedback-intelligence"],
+      shortcuts: [
+        { label: "Explore Projects", sectionId: "projects" },
+        { label: "Explore DatabaseSync", sectionId: "projects", projectId: "databasesync" },
+      ],
+      followUps: ["Compare DatabaseSync and ShopSphere", "What makes him suitable for an SDE role?"],
+      isUnknown: false,
+      nextContext: { lastTopicId: "projects-summary" },
+    };
+  }
+
+  // 6. Best backend project synthesis
+  if (/\bbest demonstrates backend\b|\bwhich.*project.*backend\b|\bbackend projects?\b/i.test(lower)) {
+    return {
+      answer:
+        "Three featured projects directly demonstrate backend architecture depth, led by DatabaseSync (.NET 10 schema & SHA-256 data sync), ShopSphere (ASP.NET Core + EF Core + SQL Server APIs), and Feedback Intelligence (AWS Lambda + SQS + DynamoDB), alongside FoodFlow's 5-domain Express.js REST API.",
+      highlights: [
+        "DatabaseSync: Automated SQL Server <-> MariaDB schema alignment (SchemaComparer) and SHA-256 hash tracking + TRUNCATE/INSERT sync (DataSynchronizer).",
+        "ShopSphere & FoodFlow: Production RESTful commerce APIs protected with JWT authentication, RBAC, and transactional workflows.",
+        "Feedback Intelligence: Asynchronous AWS SAM pipeline decoupling ingestion from LLM worker execution via SQS and Dead-Letter Queues.",
+      ],
+      sourceTopicIds: ["databasesync", "shopsphere", "feedback-intelligence", "foodflow"],
+      shortcuts: [
+        { label: "Explore DatabaseSync", sectionId: "projects", projectId: "databasesync" },
+        { label: "Explore ShopSphere", sectionId: "projects", projectId: "shopsphere" },
+        { label: "Explore Feedback Intelligence", sectionId: "projects", projectId: "feedback-intelligence" },
+      ],
+      followUps: ["Explain DatabaseSync", "What backend technologies does he know?"],
+      isUnknown: false,
+      nextContext: { lastTopicId: "databasesync", lastProjectId: "databasesync" },
+    };
+  }
+
+  // 7. AI & LLM experience synthesis
+  if (
+    (/\bai\b|\bllm\b/i.test(lower) && /\bexperience\b|\bwork\b|\bskills\b|\bprojects\b/i.test(lower)) &&
+    !lower.includes("foodflow") &&
+    !lower.includes("shopsphere") &&
+    !lower.includes("feedback")
+  ) {
+    return {
+      answer:
+        "His applied AI & LLM experience spans structured LLM JSON pipelines, retrieval/recommendation microservices, async serverless AI processing, and verified evaluations across three projects plus InsiderOne AI credentials.",
+      highlights: [
+        "FoodFlow: Built 2 LLM workflows (tool use, context memory, schema-validated JSON for 5-attribute food metadata & review analysis), evaluated across 560 reviews / 8 restaurants.",
+        "ShopSphere: Built Python/Flask hybrid recommender & semantic search (TF-IDF, embeddings, cosine similarity, 4 weighted signals) verified at 85%+ relevance across 30 test cases.",
+        "Feedback Intelligence & Credentials: Async SQS -> Lambda LLM sentiment pipeline in DynamoDB, plus InsiderOne Prompt Design and LLM Evaluation credentials.",
+      ],
+      sourceTopicIds: ["foodflow", "shopsphere", "feedback-intelligence", "skills", "certifications"],
+      shortcuts: [
+        { label: "Explore FoodFlow", sectionId: "projects", projectId: "foodflow" },
+        { label: "Explore ShopSphere", sectionId: "projects", projectId: "shopsphere" },
+        { label: "Explore Technical Skills", sectionId: "skills" },
+      ],
+      followUps: ["Explain FoodFlow", "How does ShopSphere work?"],
+      isUnknown: false,
+      nextContext: { lastTopicId: "skills" },
+    };
+  }
+
+  // 8. "Concise introduction for an interviewer" / "Explore first"
+  if (/\binterviewer\b|\bexplore first\b|\brecruiter explore\b/i.test(lower)) {
+    return {
+      answer: `${PROFILE_DATA.name} is a B.Tech CSE undergraduate at IIIT Tiruchirappalli (2023–2027, CGPA 7.6 / 10) who has shipped full-stack web apps (React/Angular/Next.js, Node.js, ASP.NET Core), cross-database tooling (.NET 10 DatabaseSync), and AWS serverless AI pipelines, backed by a Web Stack Academy internship and 300+ LeetCode problems (1656 rating).`,
+      highlights: [
+        "Start with Recruiter Mode for the 30-Second Candidate Brief or local JD Evidence Matcher.",
+        "Review Featured Projects (#1 FoodFlow, #2 ShopSphere, #3 DatabaseSync, #4 Feedback Intelligence) and interactive architecture Case Studies.",
+        "Verify internship execution at Web Stack Academy (June 2026 – July 2026) and General Secretary election (>72% of student vote, 750+ students).",
+      ],
+      sourceTopicIds: ["overview", "experience", "projects-summary", "recruiter-mode"],
+      shortcuts: [
+        { label: "Explore Projects", sectionId: "projects" },
+        { label: "Explore Experience", sectionId: "experience" },
+        { label: "Contact Imraan", sectionId: "contact" },
+      ],
+      followUps: ["Explain DatabaseSync", "What makes him suitable for an SDE role?"],
+      isUnknown: false,
+      nextContext: { lastTopicId: "overview" },
+    };
+  }
+
+  // 9. Explicit "Explain that in more detail" / "elaborate" follow-up
+  if (
+    /\bexplain (that|this|it) in more detail\b|\bin more detail\b|\bdeep dive\b|\bfull details\b/i.test(
+      lower,
+    )
+  ) {
+    if (resolvedContext.lastProjectId) {
+      const project = PROJECTS_DATA.find((p) => p.id === resolvedContext.lastProjectId);
+      if (project) {
+        return {
+          answer: `${project.title} (${project.subtitle}) — ${project.caseStudy.architectureSummary} Availability: GitHub source${project.liveDemoUrl ? " + Live Demo" : " (no live demo deployed)"}.`,
+          highlights: [
+            ...project.caseStudy.implementationHighlights.slice(0, 2),
+            ...project.caseStudy.engineeringDecisions.slice(0, 1),
+          ],
+          sourceTopicIds: [project.id],
+          shortcuts: [
+            { label: `Open ${project.title} Case Study`, sectionId: "projects", projectId: project.id, openCaseStudy: true },
+            { label: `Explore ${project.title}`, sectionId: "projects", projectId: project.id },
+          ],
+          followUps: ["What alternatives were considered?", "What technologies were used in it?"],
+          isUnknown: false,
+          nextContext: { ...resolvedContext, lastTopicId: project.id, lastProjectId: project.id },
+        };
+      }
+    }
+    if (resolvedContext.lastTopicId === "experience") {
+      const exp = EXPERIENCE_DATA[0];
+      return {
+        answer: `During his ${exp.role} internship at ${exp.company} (${exp.period}), Imraan owned end-to-end delivery of ${exp.projectTitle} across 5 REST API domains, JWT/RBAC security, asynchronous integrations, and LLM evaluation on 560 reviews across 8 restaurants.`,
+        highlights: exp.bullets,
+        sourceTopicIds: ["experience"],
+        shortcuts: [
+          { label: "Explore Experience", sectionId: "experience" },
+          { label: "Explore FoodFlow", sectionId: "projects", projectId: "foodflow" },
+        ],
+        followUps: ["Explain FoodFlow", "What alternatives were considered?"],
+        isUnknown: false,
+        nextContext: { ...resolvedContext, lastTopicId: "experience", lastProjectId: "foodflow" },
+      };
+    }
+  }
+
+  return null;
+}
 function handleFollowUpQuestion(
   normalized: string,
   context: AssistantContext,
@@ -688,11 +1073,13 @@ function scoreRecord(record: KnowledgeRecord, expanded: string, tokens: string[]
 export function answerRecruiterQuestion(
   rawQuery: string,
   context: AssistantContext = {},
+  history: ConversationTurnLite[] = [],
 ): AssistantReply {
   const trimmed = rawQuery.trim();
   const normalized = normalizeText(trimmed);
   const expanded = expandQuery(normalized);
   const tokens = tokenize(expanded);
+  const resolvedContext = inferContextFromHistory(context, history);
 
   if (!trimmed || tokens.length === 0) {
     return {
@@ -706,7 +1093,7 @@ export function answerRecruiterQuestion(
       ],
       followUps: ["Summarize his experience", "Explore his projects"],
       isUnknown: false,
-      nextContext: context,
+      nextContext: resolvedContext,
     };
   }
 
@@ -730,7 +1117,7 @@ export function answerRecruiterQuestion(
   for (const unknownTerm of UNDOCUMENTED_PERSONAL_TERMS) {
     const escaped = unknownTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (new RegExp(`\\b${escaped}\\b`, "i").test(normalized)) {
-      return buildUnknownReply(context);
+      return buildUnknownReply(resolvedContext);
     }
   }
 
@@ -738,8 +1125,12 @@ export function answerRecruiterQuestion(
   const skillReply = matchSpecificSkillQuestion(expanded);
   if (skillReply) return skillReply;
 
+  // Component, design-decision, comparison & multi-turn deep retrieval handlers
+  const specializedReply = handleSpecializedEngineeringQueries(trimmed, expanded, resolvedContext);
+  if (specializedReply) return specializedReply;
+
   // Contextual follow-up resolution
-  const followUpReply = handleFollowUpQuestion(expanded, context);
+  const followUpReply = handleFollowUpQuestion(expanded, resolvedContext);
   if (followUpReply) return followUpReply;
 
   // Score all records
@@ -751,7 +1142,7 @@ export function answerRecruiterQuestion(
     .sort((a, b) => b.score - a.score);
 
   if (scored.length === 0) {
-    return buildUnknownReply(context);
+    return buildUnknownReply(resolvedContext);
   }
 
   // Multi-topic query synthesis when two distinct categories both score meaningfully
@@ -782,8 +1173,8 @@ export function answerRecruiterQuestion(
   }
 
   if (secondary && /\band\b|\bplus\b|\balso\b|\bboth\b|\bcompare\b|,/i.test(trimmed)) {
-    const r1 = tailorRecordReply(primary.record, expanded, context);
-    const r2 = tailorRecordReply(secondary.record, expanded, context);
+    const r1 = tailorRecordReply(primary.record, expanded, resolvedContext);
+    const r2 = tailorRecordReply(secondary.record, expanded, resolvedContext);
     return {
       answer: `${r1.answer}\n\n${r2.answer}`,
       highlights: [...r1.highlights.slice(0, 2), ...r2.highlights.slice(0, 2)],
@@ -798,5 +1189,5 @@ export function answerRecruiterQuestion(
     };
   }
 
-  return tailorRecordReply(primary.record, expanded, context);
+  return tailorRecordReply(primary.record, expanded, resolvedContext);
 }

@@ -32,7 +32,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "Evaluated on a 560-review dataset across 8 restaurants",
     ],
     githubUrl: "https://github.com/hmdimraan/FoodDeliveryApp",
-    liveDemoUrl: "https://food-delivery-emqd5n3d5-hmdimraan.vercel.app/",
+    liveDemoUrl: "https://food-delivery-app-tau-seven.vercel.app/",
     caseStudy: {
       architectureSummary:
         "End-to-end MERN application pairing a React.js + Redux Toolkit client store with modular Express.js / MongoDB RESTful endpoints across 5 core commerce domains (users, restaurants, menus, cart, orders) and two schema-validated LLM workflows.",
@@ -77,7 +77,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "Deployed with a 90+ Lighthouse Performance score",
     ],
     githubUrl: "https://github.com/hmdimraan/ShopSphere",
-    liveDemoUrl: "https://ecommerce-web-hmdimraan.vercel.app/",
+    liveDemoUrl: "https://ecommerce-web-gilt-three.vercel.app/",
     caseStudy: {
       architectureSummary:
         "Polyglot multi-service e-commerce platform separating the Angular TypeScript storefront from ASP.NET Core (C# / Entity Framework Core / SQL Server) transactional APIs and Python/Flask AI recommendation and semantic search microservices.",

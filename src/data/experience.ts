@@ -27,6 +27,6 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "LLM Workflows",
     ],
     githubUrl: "https://github.com/hmdimraan/FoodDeliveryApp",
-    liveDemoUrl: "https://food-delivery-emqd5n3d5-hmdimraan.vercel.app/",
+    liveDemoUrl: "https://food-delivery-app-tau-seven.vercel.app/",
   },
 ];

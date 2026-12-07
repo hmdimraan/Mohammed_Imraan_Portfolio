@@ -3,9 +3,11 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
+  Copy,
   MapPin,
   Minimize2,
   RotateCcw,
@@ -20,6 +22,7 @@ import { EXPERIENCE_DATA } from "@/data/experience";
 import { LEADERSHIP_DATA } from "@/data/leadership";
 import { PROFILE_DATA } from "@/data/profile";
 import { answerRecruiterQuestion, type AssistantContext } from "@/lib/byteAssistant";
+import type { ByteApiReply, EvidenceSource } from "@/lib/byteRag";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface ByteCompanionProps {
@@ -33,10 +36,13 @@ interface ChatMessage {
   id: string;
   role: "assistant" | "user";
   text: string;
+  mode?: "llm" | "retrieval";
   highlights?: string[];
+  sources?: EvidenceSource[];
   shortcuts?: NavigationShortcut[];
   followUps?: string[];
   isWelcome?: boolean;
+  retryQuestion?: string;
 }
 
 interface TourStep {
@@ -107,16 +113,16 @@ const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   isWelcome: true,
-  text: "Hi! I'm Byte, Imraan's AI Recruiter Assistant. I've explored his resume and portfolio. Ask me about his experience, projects, technical skills, education or achievements, and I'll help you find the relevant details.",
+  text: "Hi! I'm Byte, Imraan's portfolio assistant grounded strictly in his verified resume and projects. Ask me anything about DatabaseSync, FoodFlow, ShopSphere, Feedback Intelligence, his internship, skills, education, or achievements.",
 };
 
 const SUGGESTED_QUESTIONS: string[] = [
-  "Summarize his experience",
-  "Explore his projects",
+  "Explore his engineering projects",
   "Explain DatabaseSync",
-  "What are his technical skills?",
-  "Tell me about his leadership",
-  "What are his achievements?",
+  "What makes him suitable for an SDE role?",
+  "Explore his AI and LLM experience",
+  "Summarize his internship",
+  "What are his strongest technical areas?",
 ];
 
 /**
@@ -135,12 +141,13 @@ export function ByteCompanion({
   const [tourIndex, setTourIndex] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [context, setContext] = useState<AssistantContext>({});
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
 
   const scrollRegionRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const typingTimerRef = useRef<number | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const msgCounterRef = useRef<number>(0);
 
   const nextMessageId = (prefix: "user" | "assistant") => {
@@ -178,9 +185,7 @@ export function ByteCompanion({
 
   useEffect(() => {
     return () => {
-      if (typingTimerRef.current !== null) {
-        window.clearTimeout(typingTimerRef.current);
-      }
+      abortControllerRef.current?.abort();
     };
   }, []);
 
@@ -194,7 +199,23 @@ export function ByteCompanion({
     });
   }, [messages, isTyping, expanded, isTourActive, reducedMotion]);
 
-  const askQuestion = (rawText: string) => {
+  const handleCopyAnswer = async (msg: ChatMessage) => {
+    const combined =
+      msg.highlights && msg.highlights.length > 0
+        ? `${msg.text}\n\n${msg.highlights.map((h) => `- ${h}`).join("\n")}`
+        : msg.text;
+    try {
+      await navigator.clipboard.writeText(combined);
+      setCopiedId(msg.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === msg.id ? null : prev));
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  };
+
+  const askQuestion = async (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed || isTyping) return;
 
@@ -205,63 +226,107 @@ export function ByteCompanion({
       text: trimmed,
     };
 
+    const historyPayload = messages
+      .filter((m) => !m.isWelcome && !m.retryQuestion)
+      .slice(-6)
+      .map((m) => ({
+        role: m.role,
+        content: m.text.slice(0, 500),
+      }));
+
     setMessages((prev) => [...prev, userMessage]);
     setQuery("");
-
-    const reply = answerRecruiterQuestion(trimmed, context);
-    const delayMs = reducedMotion ? 0 : 220;
-
-    if (delayMs === 0) {
-      const assistantId = nextMessageId("assistant");
-      setContext(reply.nextContext);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: assistantId,
-          role: "assistant",
-          text: reply.answer,
-          highlights: reply.highlights,
-          shortcuts: reply.shortcuts,
-          followUps: reply.followUps,
-        },
-      ]);
-      return;
-    }
-
     setIsTyping(true);
-    if (typingTimerRef.current !== null) {
-      window.clearTimeout(typingTimerRef.current);
-    }
 
-    typingTimerRef.current = window.setTimeout(() => {
-      typingTimerRef.current = null;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    try {
+      const response = await fetch("/api/byte", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          question: trimmed,
+          context,
+          history: historyPayload,
+        }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          const errJson = (await response.json().catch(() => ({}))) as { error?: string };
+          const assistantId = nextMessageId("assistant");
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: assistantId,
+              role: "assistant",
+              mode: "retrieval",
+              text:
+                errJson.error ||
+                "Too many requests in a short window. Please wait a moment and retry.",
+              retryQuestion: trimmed,
+            },
+          ]);
+          return;
+        }
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = (await response.json()) as ByteApiReply;
       const assistantId = nextMessageId("assistant");
-      setContext(reply.nextContext);
+      setContext(data.nextContext ?? context);
       setMessages((prev) => [
         ...prev,
         {
           id: assistantId,
           role: "assistant",
-          text: reply.answer,
-          highlights: reply.highlights,
-          shortcuts: reply.shortcuts,
-          followUps: reply.followUps,
+          mode: data.mode,
+          text: data.answer,
+          highlights: data.highlights,
+          sources: data.sources,
+          shortcuts: data.shortcuts,
+          followUps: data.followUps,
+          retryQuestion: data.fallbackUsed ? trimmed : undefined,
         },
       ]);
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      // Local deterministic fallback if server request fails or times out
+      const localReply = answerRecruiterQuestion(trimmed, context, historyPayload);
+      const assistantId = nextMessageId("assistant");
+      setContext(localReply.nextContext);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: assistantId,
+          role: "assistant",
+          mode: "retrieval",
+          text: localReply.answer,
+          highlights: localReply.highlights,
+          shortcuts: localReply.shortcuts,
+          followUps: localReply.followUps,
+          retryQuestion: trimmed,
+        },
+      ]);
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setIsTyping(false);
-    }, delayMs);
+    }
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    askQuestion(query);
+    void askQuestion(query);
   };
 
   const handleResetConversation = () => {
-    if (typingTimerRef.current !== null) {
-      window.clearTimeout(typingTimerRef.current);
-      typingTimerRef.current = null;
-    }
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setIsTyping(false);
     setTourIndex(null);
     setContext({});
@@ -346,7 +411,7 @@ export function ByteCompanion({
                   Byte · Recruiter Assistant
                 </p>
                 <p className="truncate font-mono text-[10px] text-[#76747E]">
-                  Verified Resume &amp; Portfolio Retrieval
+                  Verified Portfolio &amp; Resume Assistant
                 </p>
               </div>
             </div>
@@ -483,10 +548,49 @@ export function ByteCompanion({
                     <div key={msg.id} className="space-y-2.5">
                       <div className="rounded-xl rounded-tl-sm border border-[#25232B] bg-[#060506]/95 p-3.5">
                         {!msg.isWelcome ? (
-                          <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-[#F97316] uppercase">
-                            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            <span>Byte Answer</span>
-                          </p>
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-[#F97316] uppercase">
+                              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>
+                                {msg.mode === "llm"
+                                  ? "Byte AI · Grounded"
+                                  : "Byte · Verified Portfolio Assistant"}
+                              </span>
+                            </p>
+
+                            <div className="flex items-center gap-1">
+                              {msg.retryQuestion ? (
+                                <button
+                                  type="button"
+                                  onClick={() => void askQuestion(msg.retryQuestion!)}
+                                  aria-label="Retry question"
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#25232B] px-1.5 py-0.5 font-mono text-[10px] text-[#A19FA8] transition-colors hover:border-[#F97316]/60 hover:text-[#F5F0EB]"
+                                >
+                                  <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
+                                  <span>Retry</span>
+                                </button>
+                              ) : null}
+
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyAnswer(msg)}
+                                aria-label="Copy answer"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#25232B] px-1.5 py-0.5 font-mono text-[10px] text-[#A19FA8] transition-colors hover:border-[#F97316]/60 hover:text-[#F5F0EB]"
+                              >
+                                {copiedId === msg.id ? (
+                                  <>
+                                    <Check className="h-2.5 w-2.5 text-[#F97316]" aria-hidden="true" />
+                                    <span className="text-[#FDBA74]">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-2.5 w-2.5" aria-hidden="true" />
+                                    <span>Copy</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
                         ) : null}
 
                         <p className="whitespace-pre-line text-xs leading-relaxed text-[#E2DCE4]">
@@ -508,6 +612,28 @@ export function ByteCompanion({
                               </li>
                             ))}
                           </ul>
+                        ) : null}
+
+                        {msg.sources && msg.sources.length > 0 ? (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#25232B]/70 pt-2">
+                            <span className="font-mono text-[10px] text-[#76747E]">Sources:</span>
+                            {msg.sources.map((src) => (
+                              <button
+                                key={`${msg.id}-src-${src.id}-${src.label}`}
+                                type="button"
+                                onClick={() =>
+                                  handleShortcutClick({
+                                    label: src.label,
+                                    sectionId: src.sectionId,
+                                    projectId: src.projectId,
+                                  })
+                                }
+                                className="cursor-pointer rounded border border-[#25232B] bg-[#110F16] px-1.5 py-0.5 font-mono text-[10px] text-[#A19FA8] transition-colors hover:border-[#F97316]/60 hover:text-[#FDBA74]"
+                              >
+                                {src.label}
+                              </button>
+                            ))}
+                          </div>
                         ) : null}
 
                         {msg.shortcuts && msg.shortcuts.length > 0 ? (
@@ -537,7 +663,7 @@ export function ByteCompanion({
                             <button
                               key={`${msg.id}-fu-${followUp}`}
                               type="button"
-                              onClick={() => askQuestion(followUp)}
+                              onClick={() => void askQuestion(followUp)}
                               className="cursor-pointer rounded-md border border-[#25232B] bg-[#0D0C11] px-2.5 py-1 text-[11px] text-[#A19FA8] transition-colors hover:border-[#F97316]/60 hover:text-[#F5F0EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                             >
                               {followUp}
@@ -560,7 +686,7 @@ export function ByteCompanion({
                         <button
                           key={q}
                           type="button"
-                          onClick={() => askQuestion(q)}
+                          onClick={() => void askQuestion(q)}
                           className="cursor-pointer rounded-md border border-[#25232B] bg-[#0D0C11] px-2.5 py-1.5 text-left text-[11px] text-[#E2DCE4] transition-colors hover:border-[#F97316]/60 hover:text-[#FDBA74] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
                         >
                           {q}
